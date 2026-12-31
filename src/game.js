@@ -133,7 +133,7 @@ function isClue(clue) {
     case 'activity':
       return true;
     case 'multiple':
-      return validChoices(clue);
+      return validChoices(clue) && (clue.answerPhoto === undefined || validImage(clue.answerPhoto?.image));
     case 'image':
       return validImage(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer) &&
         (clue.answerPhoto === undefined || validImage(clue.answerPhoto?.image));
@@ -188,10 +188,8 @@ export function* mediaFields(board) {
     for (const category of round.categories) {
       for (const clue of category.clues) {
         if (!clue) continue;
-        if (clue.type === 'image') {
-          yield [clue, 'image'];
-          if (clue.answerPhoto) yield [clue.answerPhoto, 'image'];
-        }
+        if (clue.type === 'image') yield [clue, 'image'];
+        if (['image', 'multiple'].includes(clue.type) && clue.answerPhoto) yield [clue.answerPhoto, 'image'];
         if (clue.type === 'audio' && clue.audio) yield [clue, 'audio'];
         if (['video', 'videoPair'].includes(clue.type) && clue.video) yield [clue, 'video'];
         if (clue.type === 'videoPair' && clue.answerClip.video) yield [clue.answerClip, 'video'];

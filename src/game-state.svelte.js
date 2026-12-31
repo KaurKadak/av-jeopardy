@@ -83,6 +83,20 @@ export async function loadGame() {
             clue ?? (photos.clues[i]?.type === 'image' ? photos.clues[i] : null));
           saved[flag] = true;
         }
+        const names = saved.rounds[1].categories.find(c => c.name === 'Kreisiraadio nimed');
+        const answers = eventGame?.rounds[1].categories.find(c => c.name === 'Kreisiraadio nimed');
+        if (names && answers && !saved.kreisPhotosAdded) {
+          for (const clue of names.clues) {
+            if (clue?.type !== 'multiple' || clue.answerPhoto) continue;
+            const match = answers.clues.find(item => item?.answerPhoto &&
+              item.choices?.every((text, i) => text === clue.choices[i]));
+            if (match && (clue.correctChoice === null || clue.correctChoice === match.correctChoice)) {
+              clue.correctChoice = match.correctChoice;
+              clue.answerPhoto = match.answerPhoto;
+            }
+          }
+          saved.kreisPhotosAdded = true;
+        }
         current = saved;
       }
       saveStatus = eventError ? 'Event unavailable. Reload to try again.' : 'Autosave enabled';

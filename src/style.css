@@ -300,3 +300,25 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
 }
 
 .clue-image.portrait { width: 100%; max-height: 48dvh; }
+
+.photo-choice h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.photo-choice .choices { margin-top: 0; }
+.choice-reveal img { display: block; max-width: 100%; max-height: 42dvh; margin: 16px auto 0; border-radius: 12px; }
+@media (min-width: 820px) {
+  .photo-choice:has(.choice-reveal) {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    column-gap: 4%;
+    align-items: center;
+  }
+  .photo-choice .clue-meta { align-self: end; }
+  .photo-choice .choices { align-self: start; }
+  .choice-reveal { grid-area: 1 / 2 / 3 / 3; }
+  .choice-reveal img { max-height: 60dvh; margin: auto; }
+}

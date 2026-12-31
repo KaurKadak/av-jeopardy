@@ -57,9 +57,10 @@
 {:else if active}
   {@const clue = active.clue}
   {@const layout = layoutFor(clue)}
+  {@const photoChoice = clue.type === 'multiple' && clue.answerPhoto}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
-      <div class="question-content" class:property-card={!!layout || (clue.type === 'image' && (clue.answerPhoto || categories[active.column].name === 'Sarja toimumiskoht'))} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+      <div class="question-content" class:photo-choice={!!photoChoice} class:property-card={!!layout || (clue.type === 'image' && (clue.answerPhoto || categories[active.column].name === 'Sarja toimumiskoht'))} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         <div class="clue-meta">
           <span>{categories[active.column].name || `Category ${active.column + 1}`}</span>
           <b>{clueValue(round, active.row)}</b>
@@ -103,7 +104,11 @@
           </ol>
         {/if}
 
-        {#if revealed && (clue.type !== 'videoPair' || clue.answer)}
+        {#if revealed && photoChoice}
+          <div class="choice-reveal" role="status">
+            <img src={clue.answerPhoto.image} alt={clue.choices[clue.correctChoice]} />
+          </div>
+        {:else if revealed && (clue.type !== 'videoPair' || clue.answer)}
           <div class="answer" role="status">
             <strong>Answer</strong>
             <p>{clue.type === 'multiple' ? clue.choices[clue.correctChoice] : clue.answer}</p>

@@ -223,8 +223,11 @@
                 "Anu Reksia",
                 "Kopzu Wähk"
               ],
-              "correctChoice": null,
-              "used": false
+              "correctChoice": 2,
+              "used": false,
+              "answerPhoto": {
+                "image": "media/images/kreisiraadio/anureksia.png"
+              }
             },
             {
               "type": "multiple",
@@ -235,8 +238,11 @@
                 "Njuu Jork",
                 "Amb Aal"
               ],
-              "correctChoice": null,
-              "used": false
+              "correctChoice": 0,
+              "used": false,
+              "answerPhoto": {
+                "image": "media/images/kreisiraadio/ainzak.png"
+              }
             },
             {
               "type": "multiple",
@@ -247,8 +253,11 @@
                 "Svjatoslav Toonekurg",
                 "Vsevolod Türbel-Ulgus Sulgus"
               ],
-              "correctChoice": null,
-              "used": false
+              "correctChoice": 2,
+              "used": false,
+              "answerPhoto": {
+                "image": "media/images/kreisiraadio/Svjatoslav Toonekurg .png"
+              }
             },
             {
               "type": "multiple",
@@ -259,8 +268,11 @@
                 "Toomas Koomas",
                 "Kolju Murru"
               ],
-              "correctChoice": null,
-              "used": false
+              "correctChoice": 3,
+              "used": false,
+              "answerPhoto": {
+                "image": "media/images/kreisiraadio/koljumurru.png"
+              }
             },
             {
               "type": "activity",
@@ -448,5 +460,6 @@
       ]
     }
   ],
-  "portraitPhotosAdded": true
+  "portraitPhotosAdded": true,
+  "kreisPhotosAdded": true
 }
