@@ -22,10 +22,14 @@
   let hint = $state(untrack(() => clipDraft(clue)));
   let solution = $state(untrack(() => clipDraft(clue?.answerClip)));
 
+  const eventVideos = __EVENT_VIDEOS__;
+
   function clipDraft(clip) {
+    const hosted = clip?.video?.startsWith('media/videos/');
     return {
-      source: clip?.video ? 'file' : 'youtube',
-      video: clip?.video ?? '', url: clip?.videoUrl ?? '',
+      source: hosted ? 'event' : clip?.video ? 'file' : 'youtube',
+      event: hosted ? clip.video : '',
+      video: hosted ? '' : clip?.video ?? '', url: clip?.videoUrl ?? '',
       pending: false, failed: false, error: ''
     };
   }
@@ -48,11 +52,13 @@
   }
 
   function clipError(clip, name) {
+    if (clip.source === 'event') return clip.event ? '' : 'Select the ' + name + '.';
     if (clip.source === 'youtube') return youtubeId(clip.url.trim()) ? '' : 'Enter a valid YouTube link for the ' + name + '.';
     return clip.video && !clip.failed ? '' : 'Choose a playable file for the ' + name + '.';
   }
 
   function savedClip(clip) {
+    if (clip.source === 'event') return { video: clip.event };
     return clip.source === 'file' ? { video: clip.video } : { videoUrl: clip.url.trim() };
   }
 
@@ -127,10 +133,24 @@
     {label} source
     <select bind:value={clip.source}>
       <option value="youtube">YouTube link</option>
+      <option value="event">Event videos</option>
       <option value="file">Video file</option>
     </select>
   </label>
-  {#if clip.source === 'file'}
+  {#if clip.source === 'event'}
+    <label>
+      {label} from library
+      <select bind:value={clip.event} required>
+        <option value="" disabled>Choose a video</option>
+        {#each eventVideos as filename}
+          <option value={'media/videos/' + filename}>{filename}</option>
+        {/each}
+      </select>
+    </label>
+    {#if clip.event}
+      <video class="clue-video" controls playsinline preload="metadata" src={clip.event} aria-label={label + ' preview'}></video>
+    {/if}
+  {:else if clip.source === 'file'}
     <label>
       {label} file <span class="field-note">MP4 or WebM up to 25 MB</span>
       <input type="file" accept="video/mp4,video/webm" disabled={clip.pending} onchange={(event) => loadVideo(event, clip)} />

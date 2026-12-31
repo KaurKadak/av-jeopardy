@@ -2,7 +2,7 @@
   import ClueEditor from './ClueEditor.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, replaceGame, updateGame } from './game-state.svelte.js';
-  import { clueValue, isGame, roundLabels, rowCount } from './game.js';
+  import { clueValue, isGame, portableGame, roundLabels, rowCount } from './game.js';
 
   let round = $state(0);
   let column = $state(0);
@@ -76,14 +76,35 @@
     backupNotice = 'Game progress reset.';
   }
 
-  function exportGame() {
-    const file = new Blob([JSON.stringify(game.current, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'game-state.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  let exporting = $state(false);
+
+  async function exportGame() {
+    exporting = true;
+    backupError = '';
+    backupNotice = '';
+    try {
+      const file = new Blob([JSON.stringify(await portableGame(game.current), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'game-state.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      backupError = error.message;
+    } finally {
+      exporting = false;
+    }
+  }
+
+  function loadEvent() {
+    if (!confirm('Replace your local game and progress with the published event? Export a backup first to keep your changes.')) return;
+    replaceGame(game.eventGame);
+    round = game.current.round;
+    column = row = 0;
+    editorRevision += 1;
+    backupError = '';
+    backupNotice = 'Published game loaded.';
   }
 
   async function importGame(event) {
@@ -210,7 +231,10 @@
     <h2 id="backup-title">Game data</h2>
   </div>
   <div class="form-actions">
-    <button class="secondary-button" type="button" onclick={exportGame}>Export game</button>
+    <button class="secondary-button" type="button" disabled={exporting} onclick={exportGame}>{exporting ? 'Packaging media…' : 'Export game'}</button>
+    {#if game.eventGame}
+      <button class="secondary-button" type="button" onclick={loadEvent}>Load published game</button>
+    {/if}
     <button class="secondary-button" type="button" disabled={importing} onclick={() => importInput.click()}>Import game</button>
     <input type="file" accept=".json,application/json" bind:this={importInput} onchange={importGame} hidden />
     <button class="text-button danger" type="button" onclick={resetProgress}>Reset game progress</button>

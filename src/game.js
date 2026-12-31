@@ -101,6 +101,7 @@ function validYoutubeClue(clue) {
 function validVideo(clip) {
   if (!clip || typeof clip !== 'object') return false;
   if (clip.video === undefined) return isText(clip.videoUrl) && youtubeId(clip.videoUrl) !== null;
+  if (isHosted(clip.video, 'video')) return true;
   return typeof clip.video === 'string' &&
     clip.video.length <= Math.ceil(maxVideoBytes / 3) * 4 + 32 &&
     /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clip.video);
@@ -121,6 +122,7 @@ function isClue(clue) {
     case 'multiple':
       return validChoices(clue);
     case 'image':
+      if (isHosted(clue.image, 'image')) return typeof clue.imageAlt === 'string' && isText(clue.answer);
       return typeof clue.image === 'string' &&
         clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
         imagePattern.test(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer);
@@ -130,6 +132,7 @@ function isClue(clue) {
       return typeof clue.answer === 'string' && validVideo(clue) && validVideo(clue.answerClip) &&
         ((clue.choices === undefined && clue.correctChoice === undefined) || validChoices(clue));
     case 'audio':
+      if (isHosted(clue.audio, 'audio')) return isText(clue.answer);
       if (clue.audio !== undefined) {
         return isText(clue.answer) && typeof clue.audio === 'string' &&
           clue.audio.length <= Math.ceil(maxAudioBytes / 3) * 4 + 32 &&
@@ -155,4 +158,40 @@ export function isGame(game) {
         category.clues.length === rowCount && category.clues.every(isClue)
       )
     );
+}
+
+const hostedPaths = {
+  image: /^media\/images\/[\w -]+\.(?:png|jpe?g|gif|webp)$/i,
+  audio: /^media\/audio\/[\w -]+\.(?:mp3|wav|m4a|ogg)$/i,
+  video: /^media\/videos\/[\w -]+\.(?:mp4|webm)$/i,
+};
+
+export function isHosted(value, key) {
+  return typeof value === 'string' && hostedPaths[key].test(value);
+}
+
+export function* mediaFields(board) {
+  for (const round of board.rounds) {
+    for (const category of round.categories) {
+      for (const clue of category.clues) {
+        if (!clue) continue;
+        if (clue.type === 'image') yield [clue, 'image'];
+        if (clue.type === 'audio' && clue.audio) yield [clue, 'audio'];
+        if (['video', 'videoPair'].includes(clue.type) && clue.video) yield [clue, 'video'];
+        if (clue.type === 'videoPair' && clue.answerClip.video) yield [clue.answerClip, 'video'];
+      }
+    }
+  }
+}
+
+export async function portableGame(board) {
+  const copy = structuredClone(board);
+  for (const [item, key] of mediaFields(copy)) {
+    if (!isHosted(item[key], key)) continue;
+    const response = await fetch(item[key]);
+    if (!response.ok) throw Error('Could not download ' + item[key]);
+    item[key] = await readData(await response.blob());
+  }
+  if (!isGame(copy)) throw Error('Check the hosted media formats and file sizes before exporting.');
+  return copy;
 }
