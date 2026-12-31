@@ -58,6 +58,8 @@
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />
+        {:else if clue.type === 'video' && clue.video}
+          <video class="clue-video" controls playsinline src={clue.video} aria-label="Video clue"></video>
         {:else if clue.type === 'video'}
           <iframe
             class="clue-video"

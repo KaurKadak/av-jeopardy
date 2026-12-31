@@ -3,7 +3,7 @@ export const clueTypes = {
   multiple: 'Multiple choice',
   image: 'Image',
   audio: 'Audio',
-  video: 'YouTube video',
+  video: 'Video',
 };
 
 export const roundLabels = ['Round 1', 'Round 2'];
@@ -50,6 +50,15 @@ export function youtubeId(input) {
 const imagePattern = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const maxImageBytes = 5 * 1024 * 1024;
 
+const maxVideoBytes = 25 * 1024 * 1024;
+
+export function readVideo(file) {
+  if (!['video/mp4', 'video/webm'].includes(file.type) || !file.size || file.size > maxVideoBytes) {
+    throw new Error('Choose a nonempty MP4 or WebM video up to 25 MB.');
+  }
+  return readData(file);
+}
+
 const audioTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/ogg'];
 const maxAudioBytes = 10 * 1024 * 1024;
 
@@ -84,6 +93,10 @@ function isText(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function validYoutubeClue(clue) {
+  return isText(clue.videoUrl) && youtubeId(clue.videoUrl) !== null && isText(clue.answer);
+}
+
 function isClue(clue) {
   if (clue === null) return true;
   if (!clue || !Object.hasOwn(clueTypes, clue.type) ||
@@ -98,15 +111,20 @@ function isClue(clue) {
       return typeof clue.image === 'string' &&
         clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
         imagePattern.test(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer);
+    case 'video':
+      if (clue.video !== undefined) {
+        return isText(clue.answer) && typeof clue.video === 'string' &&
+          clue.video.length <= Math.ceil(maxVideoBytes / 3) * 4 + 32 &&
+          /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clue.video);
+      }
+      return validYoutubeClue(clue);
     case 'audio':
       if (clue.audio !== undefined) {
         return isText(clue.answer) && typeof clue.audio === 'string' &&
           clue.audio.length <= Math.ceil(maxAudioBytes / 3) * 4 + 32 &&
           /^data:audio\/(?:mpeg|wav|x-wav|mp4|ogg);base64,[A-Za-z0-9+/]+={0,2}$/.test(clue.audio);
       }
-      // YouTube audio clues use the same URL validation as video clues.
-    case 'video':
-      return isText(clue.videoUrl) && youtubeId(clue.videoUrl) !== null && isText(clue.answer);
+      return validYoutubeClue(clue);
     default:
       return isText(clue.answer);
   }

@@ -1,6 +1,6 @@
 <script>
   import { untrack } from 'svelte';
-  import { clueTypes, readAudio, readImage, youtubeId } from './game.js';
+  import { clueTypes, readAudio, readImage, readVideo, youtubeId } from './game.js';
 
   let { clue, value, category, onSave, onDelete, onRestore } = $props();
 
@@ -13,8 +13,11 @@
   let imageAlt = $state(untrack(() => clue?.imageAlt ?? ''));
   let audio = $state(untrack(() => clue?.audio ?? ''));
   let source = $state(untrack(() => clue?.audio ? 'file' : 'youtube'));
+  let video = $state(untrack(() => clue?.video ?? ''));
+  let videoFailed = $state(false);
+  let videoSource = $state(untrack(() => clue?.video ? 'file' : 'youtube'));
   let videoUrl = $state(untrack(() => clue?.videoUrl ?? ''));
-  let usesLink = $derived(type === 'video' || (type === 'audio' && source === 'youtube'));
+  let usesLink = $derived((type === 'video' && videoSource === 'youtube') || (type === 'audio' && source === 'youtube'));
   let notice = $state('');
   let error = $state('');
   let readingFile = $state(false);
@@ -28,10 +31,15 @@
     error = '';
 
     try {
-      const isAudio = type === 'audio';
-      const loaded = await (isAudio ? readAudio(file) : readImage(file));
+      const mediaType = type;
+      const readers = { audio: readAudio, image: readImage, video: readVideo };
+      const loaded = await readers[mediaType](file);
       if (request !== fileRequest) return;
-      if (isAudio) audio = loaded;
+      if (mediaType === 'audio') audio = loaded;
+      else if (mediaType === 'video') {
+        videoFailed = false;
+        video = loaded;
+      }
       else image = loaded;
     } catch (failure) {
       if (request === fileRequest) error = failure.message;
@@ -51,6 +59,8 @@
     else if (type === 'multiple' && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
     else if (type === 'image' && !image) error = 'Choose an image.';
     else if (type === 'audio' && source === 'file' && !audio) error = 'Choose an audio file.';
+    else if (type === 'video' && videoSource === 'file' && !video) error = 'Choose a video file.';
+    else if (type === 'video' && videoSource === 'file' && videoFailed) error = 'Choose a video this browser can play.';
     else if (usesLink && !youtubeId(videoUrl.trim())) error = 'Enter a valid YouTube video link.';
     if (error) return;
 
@@ -66,6 +76,7 @@
       next.imageAlt = imageAlt.trim();
     }
     if (type === 'audio' && source === 'file') next.audio = audio;
+    if (type === 'video' && videoSource === 'file') next.video = video;
     if (usesLink) next.videoUrl = videoUrl.trim();
 
     onSave(next);
@@ -127,6 +138,25 @@
           Image description <span class="field-note">Optional</span>
           <input bind:value={imageAlt} />
         </label>
+      {:else if type === 'video'}
+        <label>
+          Video source
+          <select bind:value={videoSource}>
+            <option value="youtube">YouTube link</option>
+            <option value="file">Video file</option>
+          </select>
+        </label>
+        {#if videoSource === 'file'}
+          <label>
+            Video clip <span class="field-note">MP4 or WebM up to 25 MB</span>
+            <input type="file" accept="video/mp4,video/webm" onchange={loadFile} />
+          </label>
+          {#if video}
+            <video class="clue-video" controls playsinline preload="metadata" src={video} aria-label="Video preview"
+              onerror={() => { videoFailed = true; }} onloadedmetadata={() => { videoFailed = false; }}></video>
+            {#if videoFailed}<p class="form-error" role="alert">This browser cannot play the clip. Try an H.264 MP4.</p>{/if}
+          {/if}
+        {/if}
       {:else if type === 'audio'}
         <label>
           Audio source

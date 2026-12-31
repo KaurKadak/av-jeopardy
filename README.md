@@ -29,3 +29,7 @@ Uploaded images are stored with the game. YouTube videos require internet access
 Select **Audio** in the clue editor. For YouTube, paste a link and save. Share only the board window, use **Open host player** on the clue, and press Play in the separate window on your private display. Use speakers the players can hear. Leaving the clue closes the player.
 
 For a single display, choose **Audio file** and upload an MP3, WAV, M4A or Ogg clip up to 10 MB. The board shows playback controls. Game exports include uploaded clips.
+
+## Video clues
+
+Choose **Video** and select **YouTube link** or **Video file**. For local playback, choose an MP4 or WebM clip up to 25 MB. Check the preview in your game browser before saving. Uploaded clips stay in browser storage and are included in exported games. Large clips increase backup sizes and can slow autosaves.
