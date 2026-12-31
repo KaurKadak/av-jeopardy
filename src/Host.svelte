@@ -1,0 +1,220 @@
+<script>
+  import ClueEditor from './ClueEditor.svelte';
+  import TeamScore from './TeamScore.svelte';
+  import { game, replaceGame, updateGame } from './game-state.svelte.js';
+  import { clueValue, isGame, roundLabels, rowCount } from './game.js';
+
+  let round = $state(0);
+  let column = $state(0);
+  let row = $state(0);
+  let editorRevision = $state(0);
+  let teamName = $state('');
+  let importing = $state(false);
+  let importInput = $state();
+  let backupNotice = $state('');
+  let backupError = $state('');
+  let categories = $derived(game.current.rounds[round].categories);
+  let category = $derived(categories[column]);
+
+  function addTeam(event) {
+    event.preventDefault();
+    const name = teamName.trim();
+    if (!name) return;
+    updateGame((next) => {
+      next.teams.push({ name, id: crypto.randomUUID(), score: 0 });
+    });
+    teamName = '';
+  }
+
+  function renameTeam(event, team) {
+    const name = event.currentTarget.value.trim() || team.name;
+    event.currentTarget.value = name;
+    if (name === team.name) return;
+    updateGame((next) => {
+      next.teams.find((item) => item.id === team.id).name = name;
+    });
+  }
+
+  function removeTeam(team) {
+    if (!confirm(`Remove ${team.name} and its score?`)) return;
+    updateGame((next) => {
+      next.teams = next.teams.filter((item) => item.id !== team.id);
+    });
+  }
+
+  function selectBoardRound(event) {
+    const selected = event.currentTarget.selectedIndex;
+    updateGame((next) => { next.round = selected; });
+  }
+
+  function renameCategory(event, index) {
+    const name = event.currentTarget.value.trim();
+    event.currentTarget.value = name;
+    if (name === categories[index].name) return;
+    updateGame((next) => { next.rounds[round].categories[index].name = name; });
+  }
+
+  function setClue(clue) {
+    updateGame((next) => { next.rounds[round].categories[column].clues[row] = clue; });
+    if (clue === null) editorRevision += 1;
+  }
+
+  function resetProgress() {
+    if (!confirm('Reset all scores and reopen all clues for a new game?')) return;
+    updateGame((next) => {
+      next.round = 0;
+      for (const team of next.teams) team.score = 0;
+      for (const gameRound of next.rounds) {
+        for (const item of gameRound.categories) {
+          for (const clue of item.clues) {
+            if (clue) clue.used = false;
+          }
+        }
+      }
+    });
+    backupError = '';
+    backupNotice = 'Game progress reset.';
+  }
+
+  function exportGame() {
+    const file = new Blob([JSON.stringify(game.current, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'game-state.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importGame(event) {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    importing = true;
+    backupNotice = '';
+    backupError = '';
+
+    try {
+      const imported = JSON.parse(await file.text());
+      if (!isGame(imported)) {
+        throw new Error('Choose a valid Quizboard game backup.');
+      }
+      if (!confirm('Replace the current game with this backup?')) return;
+      replaceGame(imported);
+      round = imported.round;
+      column = 0;
+      row = 0;
+      editorRevision += 1;
+      backupNotice = 'Game imported.';
+    } catch (error) {
+      backupError = error instanceof SyntaxError ? 'The file does not contain valid JSON.' : error.message;
+    } finally {
+      importing = false;
+    }
+  }
+</script>
+
+<div class="view-heading">
+  <h1>Host</h1>
+  <div class="form-actions">
+    <label>
+      Board round
+      <select value={game.current.round} onchange={selectBoardRound}>
+        {#each roundLabels as label, index}
+          <option value={index}>{label}</option>
+        {/each}
+      </select>
+    </label>
+    <a class="secondary-button" href="#board">Play board</a>
+  </div>
+</div>
+
+<section class="panel teams-panel" aria-labelledby="teams-title">
+  <div class="section-heading">
+    <h2 id="teams-title">Teams</h2>
+  </div>
+  <form class="team-form" onsubmit={addTeam}>
+    <label>
+      New team name
+      <input bind:value={teamName} placeholder="Enter a team name" required />
+    </label>
+    <button class="primary-button" type="submit">Add team</button>
+  </form>
+  {#if game.current.teams.length}
+    <ul class="team-list">
+      {#each game.current.teams as team, index (team.id)}
+        <li>
+          <input aria-label={`Team ${index + 1} name`} value={team.name} onchange={(event) => renameTeam(event, team)} />
+          <TeamScore {team} />
+          <button type="button" class="text-button danger" aria-label={`Remove ${team.name}`} onclick={() => removeTeam(team)}>Remove</button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
+
+<section class="host-clues" aria-labelledby="clues-title">
+  <div class="section-heading">
+    <h2 id="clues-title">Clues</h2>
+    <div class="segmented" role="group" aria-label="Round to edit">
+      {#each roundLabels as label, index}
+        <button type="button" aria-pressed={round === index} onclick={() => { round = index; }}>{label}</button>
+      {/each}
+    </div>
+  </div>
+
+  <div class="editor-layout">
+    <div class="panel clue-picker">
+      {#key round}
+        {#each categories as item, index}
+          <div class="category-editor">
+            <label>
+              <span>Category {index + 1}</span>
+              <input value={item.name} placeholder="Enter a category name" onchange={(event) => renameCategory(event, index)} />
+            </label>
+            <div class="clue-slots" role="group" aria-label={item.name || `Category ${index + 1}`}>
+              {#each Array(rowCount) as _, slot}
+                {@const clue = item.clues[slot]}
+                {@const points = clueValue(round, slot)}
+                <button
+                  type="button"
+                  class:filled={clue}
+                  class:played={clue?.used}
+                  aria-pressed={column === index && row === slot}
+                  aria-label={`${item.name || `Category ${index + 1}`}, ${points} points, ${clue?.used ? 'played' : clue ? 'ready' : 'empty'}`}
+                  onclick={() => { column = index; row = slot; }}
+                >{points}</button>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      {/key}
+    </div>
+
+    {#key `${round}:${column}:${row}:${editorRevision}`}
+      <ClueEditor
+        clue={category.clues[row]}
+        value={clueValue(round, row)}
+        category={category.name || `Category ${column + 1}`}
+        onSave={setClue}
+        onDelete={() => setClue(null)}
+        onRestore={() => setClue({ ...category.clues[row], used: false })}
+      />
+    {/key}
+  </div>
+</section>
+
+<section class="panel backup-panel" aria-labelledby="backup-title">
+  <div class="section-heading">
+    <h2 id="backup-title">Game data</h2>
+  </div>
+  <div class="form-actions">
+    <button class="secondary-button" type="button" onclick={exportGame}>Export game</button>
+    <button class="secondary-button" type="button" disabled={importing} onclick={() => importInput.click()}>Import game</button>
+    <input type="file" accept=".json,application/json" bind:this={importInput} onchange={importGame} hidden />
+    <button class="text-button danger" type="button" onclick={resetProgress}>Reset game progress</button>
+  </div>
+  {#if backupError}<p class="form-error" role="alert">{backupError}</p>{/if}
+  {#if backupNotice}<p class="action-notice" role="status">{backupNotice}</p>{/if}
+</section>

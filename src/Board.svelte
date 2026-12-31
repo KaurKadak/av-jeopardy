@@ -1,0 +1,132 @@
+<script>
+  import { tick } from 'svelte';
+  import TeamScore from './TeamScore.svelte';
+  import { game, updateGame } from './game-state.svelte.js';
+  import { clueValue, rowCount, youtubeId } from './game.js';
+
+  let board = $state();
+  let questionTitle = $state();
+  let active = $state(null);
+  let revealed = $state(false);
+  let round = $derived(game.current.round);
+  let categories = $derived(game.current.rounds[round].categories);
+
+  async function openClue(column, row) {
+    active = { column, row, clue: categories[column].clues[row] };
+    revealed = false;
+    await tick();
+    questionTitle.focus();
+  }
+
+  async function returnToBoard(played = false) {
+    const { column, row } = active;
+    if (played) {
+      updateGame((next) => {
+        next.rounds[round].categories[column].clues[row].used = true;
+      });
+    }
+    active = null;
+    await tick();
+    const target = played ? board : board.querySelector(`[data-clue="${column}:${row}"]`);
+    target.focus();
+  }
+
+  function handleKeydown(event) {
+    if (active && event.key === 'Escape') {
+      event.preventDefault();
+      returnToBoard();
+    }
+  }
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+{#if active}
+  {@const clue = active.clue}
+  <main class="question-view" aria-labelledby="question-title">
+    <div class="question-scroll">
+      <div class="question-content">
+        <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
+        {#if clue.type === 'multiple'}
+          <ol class="choices" type="A">
+            {#each clue.choices as choice, index}
+              <li class:correct={revealed && index === clue.correctChoice}>{choice}</li>
+            {/each}
+          </ol>
+        {:else if clue.type === 'image'}
+          <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
+        {:else if clue.type === 'video'}
+          <iframe
+            class="clue-video"
+            src={`https://www.youtube.com/embed/${youtubeId(clue.videoUrl)}`}
+            title="YouTube video clue"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        {/if}
+
+        {#if revealed}
+          <div class="answer" role="status">
+            <strong>Answer</strong>
+            <p>{clue.type === 'multiple' ? clue.choices[clue.correctChoice] : clue.answer}</p>
+          </div>
+        {/if}
+      </div>
+    </div>
+    <div class="question-actions">
+      <button class="secondary-button" type="button" onclick={() => returnToBoard()}>Back to board</button>
+      <button class="secondary-button" type="button" onclick={() => { revealed = !revealed; }}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
+      <button class="primary-button" type="button" onclick={() => returnToBoard(true)}>Mark played</button>
+    </div>
+  </main>
+{:else}
+  <main class="game-view" aria-label="Game board">
+    <table bind:this={board} class="clue-board" aria-label="Clue board" tabindex="-1">
+      <thead>
+        <tr>
+          {#each categories as category, column}
+            <th scope="col">{category.name || `Category ${column + 1}`}</th>
+          {/each}
+        </tr>
+      </thead>
+      <tbody>
+        {#each Array(rowCount) as _, row}
+          <tr>
+            {#each categories as category, column}
+              {@const clue = category.clues[row]}
+              {@const value = clueValue(round, row)}
+              <td>
+                <button
+                  class:used={clue?.used}
+                  class:empty={!clue}
+                  type="button"
+                  data-clue={`${column}:${row}`}
+                  disabled={!clue || clue.used}
+                  aria-label={`${category.name || `Category ${column + 1}`}, ${value} points${clue?.used ? ', played' : !clue ? ', empty' : ''}`}
+                  onclick={() => openClue(column, row)}
+                >{clue?.used ? '✓' : value}</button>
+              </td>
+            {/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+
+    <div class="board-footer">
+      <a class="host-link" href="#host" aria-label="Open Host" title="Host settings">
+        <span aria-hidden="true">⚙︎</span>
+      </a>
+      {#if game.current.teams.length}
+        <ul class="board-teams" aria-label="Teams">
+          {#each game.current.teams as team (team.id)}
+            <li>
+              <span>{team.name}</span>
+              <TeamScore {team} />
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  </main>
+{/if}
