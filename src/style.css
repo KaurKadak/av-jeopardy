@@ -322,3 +322,4 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
   .choice-reveal { grid-area: 1 / 2 / 3 / 3; }
   .choice-reveal img { max-height: 60dvh; margin: auto; }
 }
+.question-content h1.long-clue { font-size: clamp(1.35rem, min(3.4vw, 5.4dvh), 3.2rem); line-height: 1.22; text-wrap: balance; }

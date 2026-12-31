@@ -89,7 +89,7 @@
           <b>{clueValue(round, active.row)}</b>
         </div>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
-        <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
+        <h1 class:long-clue={clue.type === 'regular' && clue.question.length > 140} id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
         {#if layout}
           <MonopolyImage {clue} {layout} {revealed} />
         {:else if clue.type === 'image'}

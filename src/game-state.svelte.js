@@ -98,6 +98,27 @@ export async function loadGame() {
           }
           saved.kreisPhotosAdded = true;
         }
+        const films = saved.rounds[0].categories.find(c => c.name === 'Halvasti seletatud film');
+        const filmSource = eventGame?.rounds[0].categories.find(c => c.name === 'Halvasti seletatud film');
+        if (films && filmSource && !saved.filmOrderUpdated) {
+          const previousHints = new Set([
+            'Laev kaputt, kõik on tuksis.',
+            'Terves maailmas on tuhat kohta, kus maailma lõppu ära hoida. Mingid vellod arvavad, et parim koht, kus seda teha, on ikka Lasnamäe kanal keset päist päeva.',
+          ]);
+          const slots = [];
+          const ordered = [];
+          for (const film of filmSource.clues) {
+            if (film?.type !== 'regular') continue;
+            const index = films.clues.findIndex(c => c?.type === 'regular' && c.answer === film.answer);
+            if (index < 0 || slots.includes(index)) continue;
+            const localFilm = films.clues[index];
+            if (previousHints.has(localFilm.question)) localFilm.question = film.question;
+            slots.push(index);
+            ordered.push(localFilm);
+          }
+          slots.sort((a, b) => a - b).forEach((slot, i) => { films.clues[slot] = ordered[i]; });
+          saved.filmOrderUpdated = true;
+        }
         current = saved;
       }
       saveStatus = eventError ? 'Event unavailable. Reload to try again.' : 'Autosave enabled';

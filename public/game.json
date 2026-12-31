@@ -169,13 +169,19 @@
             },
             {
               "type": "regular",
+              "question": "Majanduslikult raskes olukorras twink võtab ette elu suurima seikluse - endast noorema tüdrukuga seksimise. Kõik on seaduslik, sest akt toimub rahvusvahelistes vetes. Kahjuks noormees karistada ei saa, kuna upub enne ära.",
+              "answer": "Titanic",
+              "used": false
+            },
+            {
+              "type": "regular",
               "question": "Tusane kosmoseteismeline saab kaneeliallergia ja alustab kogemata kõrbesekti.",
               "answer": "Dune (2021)",
               "used": false
             },
             {
               "type": "regular",
-              "question": "Terves maailmas on tuhat kohta, kus maailma lõppu ära hoida. Mingid vellod arvavad, et parim koht, kus seda teha, on ikka Lasnamäe kanal keset päist päeva.",
+              "question": "Terves maailmas on tuhat kohta, kus maailma lõppu ära hoida. Mingid vellod arvavad, et parim koht, kus seda teha on postsovjetliku riigi vaatamisväärsuste juures.",
               "answer": "Tenet",
               "used": false
             },
@@ -183,12 +189,6 @@
               "type": "regular",
               "question": "Kari autiste saadetakse talveks asumisele, kus hakkab igasugust mürglit saama – sebitakse üksteist, kakeldakse sakslastega, upputakse ära ja peetakse filosoofilisi dialooge suva parmuga.",
               "answer": "Kevade",
-              "used": false
-            },
-            {
-              "type": "regular",
-              "question": "Laev kaputt, kõik on tuksis.",
-              "answer": "Titanic",
               "used": false
             }
           ]
@@ -486,5 +486,6 @@
   ],
   "portraitPhotosAdded": true,
   "kreisPhotosAdded": true,
-  "brandAudioAdded": true
+  "brandAudioAdded": true,
+  "filmOrderUpdated": true
 }
