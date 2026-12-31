@@ -335,12 +335,12 @@
           "clues": [
             {
               "type": "image",
-              "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
-              "answer": "Viru väljak",
+              "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
+              "answer": "Sõpruse puiestee",
               "used": false,
-              "image": "media/images/Viru Valjak.png",
-              "imageAlt": "Roheline kinnistu ühiskassa ja raudtee vahel.",
-              "monopolySquare": "viru"
+              "image": "media/images/Sopruse Puiestee Rotate 180.png",
+              "imageAlt": "Roosa kinnistu Mustamäe tee kõrval.",
+              "monopolySquare": "sopruse"
             },
             {
               "type": "image",
@@ -362,12 +362,12 @@
             },
             {
               "type": "image",
-              "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
-              "answer": "Sõpruse puiestee",
+              "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
+              "answer": "Viru väljak",
               "used": false,
-              "image": "media/images/Sopruse Puiestee Rotate 180.png",
-              "imageAlt": "Roosa kinnistu Mustamäe tee kõrval.",
-              "monopolySquare": "sopruse"
+              "image": "media/images/Viru Valjak.png",
+              "imageAlt": "Roheline kinnistu ühiskassa ja raudtee vahel.",
+              "monopolySquare": "viru"
             },
             {
               "type": "activity",

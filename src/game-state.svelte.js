@@ -45,6 +45,11 @@ export async function loadGame() {
               item.question === clue.question && item.answer === clue.answer);
             return match ? { ...match, used: clue.used } : clue;
           });
+          const clues = local.clues;
+          if (clues[0]?.monopolySquare === 'viru' && clues[3]?.monopolySquare === 'sopruse' &&
+              published.clues[0]?.monopolySquare === 'sopruse' && published.clues[3]?.monopolySquare === 'viru') {
+            [clues[0], clues[3]] = [clues[3], clues[0]];
+          }
         }
         current = saved;
       }
