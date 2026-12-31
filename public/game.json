@@ -369,8 +369,8 @@
             },
             {
               "type": "regular",
-              "question": "23.–26. juuli 2026 · Viljandi lossimäed",
-              "answer": "Viljandi folk",
+              "question": "2. september 2026 · Riigikogu, Tallinn",
+              "answer": "Uue presidendi valimine",
               "used": false
             },
             {
@@ -381,14 +381,14 @@
             },
             {
               "type": "regular",
-              "question": "6.–7. veebruar 2026 · Otepää",
-              "answer": "Euroopa saunamaraton",
+              "question": "23.–26. juuli 2026 · Viljandi lossimäed",
+              "answer": "Viljandi folk",
               "used": false
             },
             {
               "type": "regular",
-              "question": "2. september 2026 · Riigikogu, Tallinn",
-              "answer": "Uue presidendi valimine",
+              "question": "6.–7. veebruar 2026 · Otepää",
+              "answer": "Euroopa saunamaraton",
               "used": false
             }
           ]
@@ -487,5 +487,6 @@
   "portraitPhotosAdded": true,
   "kreisPhotosAdded": true,
   "brandAudioAdded": true,
-  "filmOrderUpdated": true
+  "filmOrderUpdated": true,
+  "estoniaOrderUpdated": true
 }

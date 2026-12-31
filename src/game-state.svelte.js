@@ -98,26 +98,30 @@ export async function loadGame() {
           }
           saved.kreisPhotosAdded = true;
         }
-        const films = saved.rounds[0].categories.find(c => c.name === 'Halvasti seletatud film');
-        const filmSource = eventGame?.rounds[0].categories.find(c => c.name === 'Halvasti seletatud film');
-        if (films && filmSource && !saved.filmOrderUpdated) {
+        for (const [round, name, flag] of [
+          [0, 'Halvasti seletatud film', 'filmOrderUpdated'],
+          [1, 'Mis? Kes? Eesti', 'estoniaOrderUpdated'],
+        ]) {
+          const category = saved.rounds[round].categories.find(c => c.name === name);
+          const source = eventGame?.rounds[round].categories.find(c => c.name === name);
+          if (!category || !source || saved[flag]) continue;
           const previousHints = new Set([
             'Laev kaputt, kõik on tuksis.',
             'Terves maailmas on tuhat kohta, kus maailma lõppu ära hoida. Mingid vellod arvavad, et parim koht, kus seda teha, on ikka Lasnamäe kanal keset päist päeva.',
           ]);
           const slots = [];
           const ordered = [];
-          for (const film of filmSource.clues) {
-            if (film?.type !== 'regular') continue;
-            const index = films.clues.findIndex(c => c?.type === 'regular' && c.answer === film.answer);
+          for (const item of source.clues) {
+            if (item?.type !== 'regular') continue;
+            const index = category.clues.findIndex(c => c?.type === 'regular' && c.answer === item.answer);
             if (index < 0 || slots.includes(index)) continue;
-            const localFilm = films.clues[index];
-            if (previousHints.has(localFilm.question)) localFilm.question = film.question;
+            const localClue = category.clues[index];
+            if (round === 0 && previousHints.has(localClue.question)) localClue.question = item.question;
             slots.push(index);
-            ordered.push(localFilm);
+            ordered.push(localClue);
           }
-          slots.sort((a, b) => a - b).forEach((slot, i) => { films.clues[slot] = ordered[i]; });
-          saved.filmOrderUpdated = true;
+          slots.sort((a, b) => a - b).forEach((slot, i) => { category.clues[slot] = ordered[i]; });
+          saved[flag] = true;
         }
         current = saved;
       }
