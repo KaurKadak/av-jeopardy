@@ -72,15 +72,16 @@ export async function loadGame() {
             slots.forEach((slot, i) => { local.clues[slot] = squares.get(order[i]); });
           }
         }
-        for (const [name, flag] of [
-          ['Sarja toimumiskoht', 'locationPhotosAdded'],
-          ['Kuulus kuppel', 'portraitPhotosAdded'],
+        for (const [round, name, type, flag] of [
+          [0, 'Kuula ja kuluta', 'audio', 'brandAudioAdded'],
+          [1, 'Sarja toimumiskoht', 'image', 'locationPhotosAdded'],
+          [1, 'Kuulus kuppel', 'image', 'portraitPhotosAdded'],
         ]) {
-          const category = saved.rounds[1].categories.find(c => c.name === name);
-          const photos = eventGame?.rounds[1].categories.find(c => c.name === name);
-          if (!category || !photos || saved[flag]) continue;
+          const category = saved.rounds[round].categories.find(c => c.name === name);
+          const source = eventGame?.rounds[round].categories.find(c => c.name === name);
+          if (!category || !source || saved[flag]) continue;
           category.clues = category.clues.map((clue, i) =>
-            clue ?? (photos.clues[i]?.type === 'image' ? photos.clues[i] : null));
+            clue ?? (source.clues[i]?.type === type ? source.clues[i] : null));
           saved[flag] = true;
         }
         const names = saved.rounds[1].categories.find(c => c.name === 'Kreisiraadio nimed');

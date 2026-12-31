@@ -124,15 +124,39 @@
         {
           "name": "Kuula ja kuluta",
           "clues": [
-            null,
-            null,
+            {
+              "type": "audio",
+              "question": "Millise kaubamärgi reklaami kuuled?",
+              "answer": "Limpa",
+              "used": false,
+              "audio": "media/audio/Kuula ja kuulata/reklaam-100.mp3"
+            },
+            {
+              "type": "audio",
+              "question": "Millise kaubamärgi reklaami kuuled?",
+              "answer": "Maks & Moorits",
+              "used": false,
+              "audio": "media/audio/Kuula ja kuulata/reklaam-200.mp3"
+            },
             {
               "type": "activity",
               "question": "Otsi üles Grossi Elektra!",
               "used": false
             },
-            null,
-            null
+            {
+              "type": "audio",
+              "question": "Millise kaubamärgi reklaami kuuled?",
+              "answer": "Rimi",
+              "used": false,
+              "audio": "media/audio/Kuula ja kuulata/reklaam-400.mp3"
+            },
+            {
+              "type": "audio",
+              "question": "Millise kaubamärgi reklaami kuuled?",
+              "answer": "Elmar",
+              "used": false,
+              "audio": "media/audio/Kuula ja kuulata/reklaam-500.mp3"
+            }
           ]
         },
         {
@@ -461,5 +485,6 @@
     }
   ],
   "portraitPhotosAdded": true,
-  "kreisPhotosAdded": true
+  "kreisPhotosAdded": true,
+  "brandAudioAdded": true
 }
