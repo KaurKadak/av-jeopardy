@@ -1,5 +1,6 @@
 <script>
   import { tick } from 'svelte';
+  import AudioClue from './AudioClue.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, updateGame } from './game-state.svelte.js';
   import { clueValue, rowCount, youtubeId } from './game.js';
@@ -55,6 +56,8 @@
           </ol>
         {:else if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
+        {:else if clue.type === 'audio'}
+          <AudioClue {clue} />
         {:else if clue.type === 'video'}
           <iframe
             class="clue-video"

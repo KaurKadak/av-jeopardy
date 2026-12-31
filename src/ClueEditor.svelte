@@ -1,6 +1,6 @@
 <script>
   import { untrack } from 'svelte';
-  import { clueTypes, readImage, youtubeId } from './game.js';
+  import { clueTypes, readAudio, readImage, youtubeId } from './game.js';
 
   let { clue, value, category, onSave, onDelete, onRestore } = $props();
 
@@ -11,26 +11,32 @@
   let correctChoice = $state(untrack(() => clue?.correctChoice ?? 0));
   let image = $state(untrack(() => clue?.image ?? ''));
   let imageAlt = $state(untrack(() => clue?.imageAlt ?? ''));
+  let audio = $state(untrack(() => clue?.audio ?? ''));
+  let source = $state(untrack(() => clue?.audio ? 'file' : 'youtube'));
   let videoUrl = $state(untrack(() => clue?.videoUrl ?? ''));
+  let usesLink = $derived(type === 'video' || (type === 'audio' && source === 'youtube'));
   let notice = $state('');
   let error = $state('');
-  let readingImage = $state(false);
+  let readingFile = $state(false);
   let fileRequest = 0;
 
-  async function loadImage(event) {
+  async function loadFile(event) {
     const file = event.currentTarget.files[0];
     if (!file) return;
     const request = ++fileRequest;
-    readingImage = true;
+    readingFile = true;
     error = '';
 
     try {
-      const loaded = await readImage(file);
-      if (request === fileRequest) image = loaded;
+      const isAudio = type === 'audio';
+      const loaded = await (isAudio ? readAudio(file) : readImage(file));
+      if (request !== fileRequest) return;
+      if (isAudio) audio = loaded;
+      else image = loaded;
     } catch (failure) {
       if (request === fileRequest) error = failure.message;
     } finally {
-      if (request === fileRequest) readingImage = false;
+      if (request === fileRequest) readingFile = false;
     }
   }
 
@@ -39,12 +45,13 @@
     error = '';
     notice = '';
 
-    if (readingImage) return;
+    if (readingFile) return;
     if (!question.trim()) error = 'Enter a question.';
     else if (type !== 'multiple' && !answer.trim()) error = 'Enter an answer.';
     else if (type === 'multiple' && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
     else if (type === 'image' && !image) error = 'Choose an image.';
-    else if (type === 'video' && !youtubeId(videoUrl.trim())) error = 'Enter a valid YouTube video link.';
+    else if (type === 'audio' && source === 'file' && !audio) error = 'Choose an audio file.';
+    else if (usesLink && !youtubeId(videoUrl.trim())) error = 'Enter a valid YouTube video link.';
     if (error) return;
 
     const next = { type, question: question.trim(), used: clue?.used ?? false };
@@ -58,7 +65,8 @@
       next.image = image;
       next.imageAlt = imageAlt.trim();
     }
-    if (type === 'video') next.videoUrl = videoUrl.trim();
+    if (type === 'audio' && source === 'file') next.audio = audio;
+    if (usesLink) next.videoUrl = videoUrl.trim();
 
     onSave(next);
     notice = 'Clue updated.';
@@ -110,7 +118,7 @@
       {#if type === 'image'}
         <label>
           Image <span class="field-note">PNG, JPEG, GIF, or WebP up to 5 MB</span>
-          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={loadImage} />
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={loadFile} />
         </label>
         {#if image}
           <img class="image-preview" src={image} alt={imageAlt || 'Clue image preview'} />
@@ -119,7 +127,25 @@
           Image description <span class="field-note">Optional</span>
           <input bind:value={imageAlt} />
         </label>
-      {:else if type === 'video'}
+      {:else if type === 'audio'}
+        <label>
+          Audio source
+          <select bind:value={source}>
+            <option value="youtube">YouTube · separate host window</option>
+            <option value="file">Audio file</option>
+          </select>
+        </label>
+        {#if source === 'file'}
+          <label>
+            Audio clip <span class="field-note">MP3, WAV, M4A or Ogg up to 10 MB</span>
+            <input type="file" accept=".mp3,.wav,.m4a,.ogg" onchange={loadFile} />
+          </label>
+          {#if audio}<audio controls src={audio}></audio>{/if}
+        {:else}
+          <p>Share only the board window. Keep the YouTube player visible on your host screen and play it there.</p>
+        {/if}
+      {/if}
+      {#if usesLink}
         <label>
           YouTube link
           <input type="url" bind:value={videoUrl} placeholder="https://www.youtube.com/watch?v=…" required />
@@ -134,7 +160,7 @@
     {#if error}<p class="form-error" role="alert">{error}</p>{/if}
     {#if notice}<p class="action-notice" role="status">{notice}</p>{/if}
     <div class="form-actions">
-      <button class="primary-button" type="submit" disabled={readingImage}>Save clue</button>
+      <button class="primary-button" type="submit" disabled={readingFile}>Save clue</button>
       {#if clue?.used}
         <button class="secondary-button" type="button" onclick={onRestore}>Restore to board</button>
       {/if}

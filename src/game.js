@@ -2,6 +2,7 @@ export const clueTypes = {
   regular: 'Question & answer',
   multiple: 'Multiple choice',
   image: 'Image',
+  audio: 'Audio',
   video: 'YouTube video',
 };
 
@@ -49,6 +50,16 @@ export function youtubeId(input) {
 const imagePattern = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const maxImageBytes = 5 * 1024 * 1024;
 
+const audioTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/ogg'];
+const maxAudioBytes = 10 * 1024 * 1024;
+
+export function readAudio(file) {
+  if (!audioTypes.includes(file.type) || !file.size || file.size > maxAudioBytes) {
+    throw new Error('Choose a nonempty MP3, WAV, M4A or Ogg file up to 10 MB.');
+  }
+  return readData(file);
+}
+
 export async function readImage(file) {
   if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
     throw new Error('Choose a PNG, JPEG, GIF, or WebP image.');
@@ -57,10 +68,14 @@ export async function readImage(file) {
     throw new Error('Choose an image between 1 byte and 5 MB.');
   }
 
+  return readData(file);
+}
+
+function readData(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.addEventListener('load', () => resolve(reader.result));
-    reader.addEventListener('error', () => reject(new Error('The image could not be read.')));
+    reader.addEventListener('error', () => reject(new Error('The file could not be read.')));
     reader.readAsDataURL(file);
   });
 }
@@ -83,6 +98,13 @@ function isClue(clue) {
       return typeof clue.image === 'string' &&
         clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
         imagePattern.test(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer);
+    case 'audio':
+      if (clue.audio !== undefined) {
+        return isText(clue.answer) && typeof clue.audio === 'string' &&
+          clue.audio.length <= Math.ceil(maxAudioBytes / 3) * 4 + 32 &&
+          /^data:audio\/(?:mpeg|wav|x-wav|mp4|ogg);base64,[A-Za-z0-9+/]+={0,2}$/.test(clue.audio);
+      }
+      // YouTube audio clues use the same URL validation as video clues.
     case 'video':
       return isText(clue.videoUrl) && youtubeId(clue.videoUrl) !== null && isText(clue.answer);
     default:

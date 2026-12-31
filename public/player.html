@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Host player</title>
+  <style>
+    body { margin: 0; background: black; }
+    iframe { display: block; width: 100vw; height: 100vh; border: 0; }
+  </style>
+  <iframe title="YouTube audio clue" allow="encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <script>
+    const id = location.hash.slice(1);
+    if (/^[\w-]{11}$/.test(id)) {
+      document.querySelector('iframe').src = 'https://www.youtube.com/embed/' + id;
+    }
+  </script>
+</html>
