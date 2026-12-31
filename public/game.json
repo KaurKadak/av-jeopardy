@@ -334,28 +334,40 @@
           "name": "Eesti Monopol",
           "clues": [
             {
-              "type": "regular",
+              "type": "image",
               "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
               "answer": "Viru väljak",
-              "used": false
+              "used": false,
+              "image": "media/images/Viru Valjak.png",
+              "imageAlt": "Roheline kinnistu ühiskassa ja raudtee vahel.",
+              "monopolySquare": "viru"
             },
             {
-              "type": "regular",
+              "type": "image",
               "question": "See maantee algab Tallinnas Viru väljakult ja lõpeb ristumisel Riia–Pihkva teega.",
               "answer": "Tartu maantee",
-              "used": false
+              "used": false,
+              "image": "media/images/Tartu Maantee Rotate 180.png",
+              "imageAlt": "Punane kinnistu Pärnu maantee ja küsimärgi vahel.",
+              "monopolySquare": "tartu"
             },
             {
-              "type": "regular",
+              "type": "image",
               "question": "Selle Tallinna raudteepeatuse kõrval valmis 2024. aasta lõpus eritasandiline raudteeülesõit.",
               "answer": "Tondi",
-              "used": false
+              "used": false,
+              "image": "media/images/Tondi Rotate 180.png",
+              "imageAlt": "Raudteejaam Gonsiori tänava ja Pärnu maantee vahel.",
+              "monopolySquare": "tondi"
             },
             {
-              "type": "regular",
+              "type": "image",
               "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
               "answer": "Sõpruse puiestee",
-              "used": false
+              "used": false,
+              "image": "media/images/Sopruse Puiestee Rotate 180.png",
+              "imageAlt": "Roosa kinnistu Mustamäe tee kõrval.",
+              "monopolySquare": "sopruse"
             },
             {
               "type": "activity",

@@ -34,7 +34,20 @@ export async function loadGame() {
     if (saved !== undefined && !isGame(saved)) {
       saveStatus = 'Saved game is invalid. Import a backup or start with an empty board.';
     } else {
-      if (saved !== undefined) current = saved;
+      if (saved !== undefined) {
+        // Add artwork to matching text-only clues without resetting local edits or scores.
+        const published = eventGame?.rounds[1].categories.find(c => c.name === 'Eesti Monopol');
+        const local = saved.rounds[1].categories.find(c => c.name === 'Eesti Monopol');
+        if (published && local) {
+          local.clues = local.clues.map(clue => {
+            if (clue?.type !== 'regular') return clue;
+            const match = published.clues.find(item => item?.monopolySquare &&
+              item.question === clue.question && item.answer === clue.answer);
+            return match ? { ...match, used: clue.used } : clue;
+          });
+        }
+        current = saved;
+      }
       saveStatus = eventError ? 'Event unavailable. Reload to try again.' : 'Autosave enabled';
     }
   } catch {

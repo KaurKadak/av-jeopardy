@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import ActivityIntro from './ActivityIntro.svelte';
+  import MonopolyImage, { layoutFor } from './MonopolyImage.svelte';
   import AudioClue from './AudioClue.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, updateGame } from './game-state.svelte.js';
@@ -55,16 +56,19 @@
   <ActivityIntro src={game.current.activitySound.audio} onFinish={focusQuestion} />
 {:else if active}
   {@const clue = active.clue}
+  {@const layout = layoutFor(clue)}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
-      <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+      <div class="question-content" class:property-card={!!layout} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         <div class="clue-meta">
           <span>{categories[active.column].name || `Category ${active.column + 1}`}</span>
           <b>{clueValue(round, active.row)}</b>
         </div>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
-        {#if clue.type === 'image'}
+        {#if layout}
+          <MonopolyImage {clue} {layout} {revealed} />
+        {:else if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />

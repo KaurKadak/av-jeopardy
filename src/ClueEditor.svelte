@@ -1,4 +1,5 @@
 <script>
+  import { layoutFor } from './MonopolyImage.svelte';
   import { untrack } from 'svelte';
   import { clueTypes, readAudio, readImage, readVideo, youtubeId } from './game.js';
 
@@ -113,6 +114,7 @@
     if (type !== 'multiple' && type !== 'activity') next.answer = answer.trim();
     if (type === 'image') {
       next.image = image;
+      if (clue?.monopolySquare && image === clue.image) next.monopolySquare = clue.monopolySquare;
       next.imageAlt = imageAlt.trim();
     }
     if (type === 'audio' && source === 'file') next.audio = audio;
@@ -226,7 +228,7 @@
           <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={loadFile} />
         </label>
         {#if image}
-          <img class="image-preview" src={image} alt={imageAlt || 'Clue image preview'} />
+          <img class="image-preview" style:rotate={clue && image === clue.image && layoutFor(clue)?.turn ? "180deg" : "0deg"} src={image} alt={imageAlt || 'Clue image preview'} />
         {/if}
         <label>
           Image description <span class="field-note">Optional</span>

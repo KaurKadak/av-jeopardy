@@ -284,3 +284,17 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
 }
 .clue-slots button.draft { background: #503719; color: #ffe0a6; }
 .activity-label { color: var(--accent); font-weight: 750; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }
+
+.property-card h1 { font-size: clamp(1.3rem, min(3vw, 5dvh), 3rem); text-wrap: balance; }
+.property-card svg { margin: 18px auto 0; }
+@media (min-width: 760px) {
+  .property-card {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: 4%;
+    align-items: center;
+  }
+  .property-card .clue-meta { align-self: end; }
+  .property-card svg { grid-area: 1 / 2 / 4 / 3; margin: auto; }
+  .property-card .answer { align-self: start; width: 100%; }
+}
