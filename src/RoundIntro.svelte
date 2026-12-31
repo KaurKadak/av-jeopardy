@@ -3,18 +3,6 @@
   import { clueValue, rowCount } from './game.js';
 
   let { round, categories, onFinish } = $props();
-  const hints = new Map([
-    ['Tao riimi', 'Leia vihje põhjal kaks riimuvat sõna.'],
-    ['Khaldsed sõnad', 'Kuidas DJ Khaled lause lõpetab?'],
-    ['Kuula ja kuluta', 'Tunne kaubamärk reklaami heli järgi ära.'],
-    ['Halvasti seletatud film', 'Arva ära film, mida on kirjeldatud eriti halvasti.'],
-    ['Sarja intro laulud', 'Millisest sarjast on see tunnuslugu?'],
-    ['Kreisiraadio nimed', 'Milline neljast nimest kõlas „Kreisiraadios“?'],
-    ['Kuulus kuppel', 'Tunne kuulus eestlane pealae järgi ära.'],
-    ['Mis? Kes? Eesti', 'Mis sündmus toimus sel ajal ja selles kohas?'],
-    ['Sarja toimumiskoht', 'Millise Eesti sarja tegevus toimub pildil olevas kohas?'],
-    ['Eesti Monopol', 'Leia vihje ja mängulaua järgi puuduv kohanimi.'],
-  ]);
   let step = $state(-1);
   let title;
   let timer;
@@ -66,8 +54,6 @@
         <h1>{step < 0 ? label : category}</h1>
         {#if step < 0}
           <p>{clueValue(round, 0)}–{clueValue(round, rowCount - 1)} punkti</p>
-        {:else}
-          <p>{hints.get(category) ?? ''}</p>
         {/if}
       </section>
     {/key}
