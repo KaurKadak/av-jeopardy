@@ -65,6 +65,7 @@ const audioTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audi
 const maxAudioBytes = 10 * 1024 * 1024;
 
 export function readAudio(file) {
+  if (['audio/x-m4a', 'audio/m4a'].includes(file.type)) file = file.slice(0, file.size, 'audio/mp4');
   if (!audioTypes.includes(file.type) || !file.size || file.size > maxAudioBytes) {
     throw new Error('Choose a nonempty MP3, WAV, M4A or Ogg file up to 10 MB.');
   }
@@ -139,20 +140,21 @@ function isClue(clue) {
       return typeof clue.answer === 'string' && validVideo(clue) && validVideo(clue.answerClip) &&
         ((clue.choices === undefined && clue.correctChoice === undefined) || validChoices(clue));
     case 'audio':
-      if (isHosted(clue.audio, 'audio')) return isText(clue.answer);
-      if (clue.audio !== undefined) {
-        return isText(clue.answer) && typeof clue.audio === 'string' &&
-          clue.audio.length <= Math.ceil(maxAudioBytes / 3) * 4 + 32 &&
-          /^data:audio\/(?:mpeg|wav|x-wav|mp4|ogg);base64,[A-Za-z0-9+/]+={0,2}$/.test(clue.audio);
-      }
+      if (clue.audio !== undefined) return isText(clue.answer) && validAudio(clue.audio);
       return validYoutubeClue(clue);
     default:
       return isText(clue.answer);
   }
 }
 
+function validAudio(audio) {
+  return isHosted(audio, 'audio') || (typeof audio === 'string' &&
+    audio.length <= Math.ceil(maxAudioBytes / 3) * 4 + 32 &&
+    /^data:audio\/(?:mpeg|wav|x-wav|mp4|ogg);base64,[A-Za-z0-9+/]+={0,2}$/.test(audio));
+}
+
 export function isGame(game) {
-  return game?.version === 1 && [0, 1].includes(game.round) &&
+  return game?.version === 1 && (game.activitySound === undefined || validAudio(game.activitySound?.audio)) && [0, 1].includes(game.round) &&
     Array.isArray(game.teams) && game.teams.every((team) =>
       team && isText(team.id) && isText(team.name) && Number.isSafeInteger(team.score) && team.score % 100 === 0
     ) &&
@@ -178,6 +180,7 @@ export function isHosted(value, key) {
 }
 
 export function* mediaFields(board) {
+  if (board.activitySound) yield [board.activitySound, 'audio'];
   for (const round of board.rounds) {
     for (const category of round.categories) {
       for (const clue of category.clues) {

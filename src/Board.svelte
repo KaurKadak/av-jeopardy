@@ -6,6 +6,7 @@
   import { clueValue, isDraft, rowCount, youtubeId } from './game.js';
 
   let board = $state();
+  let sound = $state();
   let questionTitle = $state();
   let active = $state(null);
   let revealed = $state(false);
@@ -17,9 +18,14 @@
     revealed = false;
     await tick();
     questionTitle.focus();
+    if (sound) {
+      // Keep native playback controls available if the browser blocks playback.
+      sound.play().catch(() => {});
+    }
   }
 
   async function returnToBoard(played = false) {
+    sound?.pause();
     const { column, row } = active;
     if (played) {
       updateGame((next) => {
@@ -49,7 +55,9 @@
       <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
-        {#if clue.type === 'image'}
+        {#if clue.type === 'activity' && game.current.activitySound}
+          <audio bind:this={sound} controls src={game.current.activitySound.audio} aria-label="Activity sound"></audio>
+        {:else if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />

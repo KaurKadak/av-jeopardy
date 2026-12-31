@@ -2,7 +2,7 @@
   import ClueEditor from './ClueEditor.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, replaceGame, updateGame } from './game-state.svelte.js';
-  import { clueValue, isDraft, isGame, portableGame, roundLabels, rowCount } from './game.js';
+  import { clueValue, isDraft, isGame, portableGame, readAudio, roundLabels, rowCount } from './game.js';
 
   let round = $state(0);
   let column = $state(0);
@@ -15,6 +15,25 @@
   let backupError = $state('');
   let categories = $derived(game.current.rounds[round].categories);
   let category = $derived(categories[column]);
+
+  let soundError = $state('');
+  let readingSound = $state(false);
+
+  async function setSound(event) {
+    const file = event.currentTarget.files[0];
+    if (!file) return;
+    event.currentTarget.value = '';
+    soundError = '';
+    readingSound = true;
+    try {
+      const audio = await readAudio(file);
+      updateGame(next => { next.activitySound = { audio }; });
+    } catch (error) {
+      soundError = error.message;
+    } finally {
+      readingSound = false;
+    }
+  }
 
   function addTeam(event) {
     event.preventDefault();
@@ -172,6 +191,22 @@
         </li>
       {/each}
     </ul>
+  {/if}
+</section>
+
+<section class="panel" aria-labelledby="sound-title">
+  <h2 id="sound-title">Activity sound</h2>
+  <p>Plays once when any activity opens in either round.</p>
+  <label>
+    Choose a clip (M4A, MP3, WAV or Ogg up to 10 MB)
+    <input type="file" accept=".m4a,.mp3,.wav,.ogg" disabled={readingSound} onchange={setSound} />
+  </label>
+  {#if soundError}<p class="form-error" role="alert">{soundError}</p>{/if}
+  {#if game.current.activitySound}
+    <div class="form-actions">
+      <audio controls src={game.current.activitySound.audio} aria-label="Activity sound preview"></audio>
+      <button class="text-button danger" disabled={readingSound} onclick={() => updateGame(next => { delete next.activitySound; })}>Remove sound</button>
+    </div>
   {/if}
 </section>
 
