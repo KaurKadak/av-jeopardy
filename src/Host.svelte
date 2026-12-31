@@ -66,6 +66,11 @@
     updateGame((next) => { next.round = selected; });
   }
 
+  function replayRound() {
+    updateGame(next => { next.rounds[next.round].introShown = false; });
+    location.hash = 'board';
+  }
+
   function renameCategory(event, index) {
     const name = event.currentTarget.value.trim();
     event.currentTarget.value = name;
@@ -84,6 +89,7 @@
       next.round = 0;
       for (const team of next.teams) team.score = 0;
       for (const gameRound of next.rounds) {
+        delete gameRound.introShown;
         for (const item of gameRound.categories) {
           for (const clue of item.clues) {
             if (clue) clue.used = false;
@@ -167,6 +173,7 @@
       </select>
     </label>
     <a class="primary-button" href="#intro">Host intro</a>
+    <button class="secondary-button" type="button" onclick={replayRound}>Round intro</button>
     <a class="secondary-button" href="#board">Play board</a>
   </div>
 </div>

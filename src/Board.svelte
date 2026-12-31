@@ -1,5 +1,6 @@
 <script>
   import { tick } from 'svelte';
+  import RoundIntro from './RoundIntro.svelte';
   import ActivityIntro from './ActivityIntro.svelte';
   import MonopolyImage, { layoutFor } from './MonopolyImage.svelte';
   import AudioClue from './AudioClue.svelte';
@@ -14,6 +15,19 @@
   let revealed = $state(false);
   let round = $derived(game.current.round);
   let categories = $derived(game.current.rounds[round].categories);
+
+  let showRound = $derived.by(() => {
+    const current = game.current.rounds[round];
+    if (current.introShown === true) return false;
+    const clues = categories.flatMap(category => category.clues).filter(clue => clue && !isDraft(clue));
+    return clues.length > 0 && (current.introShown === false || !clues.some(clue => clue.used));
+  });
+
+  async function finishRoundIntro() {
+    updateGame(next => { next.rounds[next.round].introShown = true; });
+    await tick();
+    board?.focus();
+  }
 
   async function openClue(column, row) {
     active = { column, row, clue: categories[column].clues[row] };
@@ -33,13 +47,20 @@
     const { column, row } = active;
     if (played) {
       updateGame((next) => {
-        next.rounds[round].categories[column].clues[row].used = true;
+        const current = next.rounds[round];
+        current.categories[column].clues[row].used = true;
+        const complete = current.categories.every(category =>
+          category.clues.every(clue => !clue || clue.used || isDraft(clue)));
+        if (round === 0 && complete) {
+          next.round = 1;
+          next.rounds[1].introShown = false;
+        }
       });
     }
     active = null;
     await tick();
     const target = played ? board : board.querySelector(`[data-clue="${column}:${row}"]`);
-    target.focus();
+    target?.focus();
   }
 
   function handleKeydown(event) {
@@ -52,7 +73,9 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-{#if active && intro}
+{#if showRound}
+  <RoundIntro {round} {categories} onFinish={finishRoundIntro} />
+{:else if active && intro}
   <ActivityIntro src={game.current.activitySound.audio} onFinish={focusQuestion} />
 {:else if active}
   {@const clue = active.clue}

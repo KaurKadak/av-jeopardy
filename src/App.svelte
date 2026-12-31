@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { game, loadGame } from './game-state.svelte.js';
+  import { game, loadGame, updateGame } from './game-state.svelte.js';
   import Board from './Board.svelte';
   import HostIntro from './HostIntro.svelte';
   import Host from './Host.svelte';
@@ -19,7 +19,16 @@
   }
 
   onMount(() => {
-    const readLocation = () => { view = currentView(); };
+    const readLocation = () => {
+      const nextView = currentView();
+      if (view === 'intro' && nextView === 'board' && game.ready) {
+        const round = game.current.rounds[game.current.round];
+        if (!round.categories.some(category => category.clues.some(clue => clue?.used))) {
+          updateGame(next => { next.rounds[next.round].introShown = false; });
+        }
+      }
+      view = nextView;
+    };
     readLocation();
     window.addEventListener('hashchange', readLocation);
     loadGame();
