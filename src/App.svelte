@@ -2,9 +2,14 @@
   import { onMount } from 'svelte';
   import { game, loadGame } from './game-state.svelte.js';
   import Board from './Board.svelte';
+  import HostIntro from './HostIntro.svelte';
   import Host from './Host.svelte';
 
-  let view = $state(location.hash === '#host' ? 'host' : 'board');
+  function currentView() {
+    return { '#host': 'host', '#intro': 'intro' }[location.hash] ?? 'board';
+  }
+
+  let view = $state(currentView());
 
   function openHost(event) {
     if (view === 'board' && event.altKey && event.shiftKey && event.code === 'KeyH' && document.querySelector('.game-view')) {
@@ -14,7 +19,7 @@
   }
 
   onMount(() => {
-    const readLocation = () => { view = location.hash === '#host' ? 'host' : 'board'; };
+    const readLocation = () => { view = currentView(); };
     readLocation();
     window.addEventListener('hashchange', readLocation);
     loadGame();
@@ -24,7 +29,9 @@
 
 <svelte:window onkeydown={openHost} />
 
-{#if view === 'host'}
+{#if view === 'intro'}
+  <HostIntro />
+{:else if view === 'host'}
   <main class="shell">
     {#if game.ready}
       <Host />

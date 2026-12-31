@@ -166,6 +166,7 @@
         {/each}
       </select>
     </label>
+    <a class="primary-button" href="#intro">Host intro</a>
     <a class="secondary-button" href="#board">Play board</a>
   </div>
 </div>
