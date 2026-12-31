@@ -1,12 +1,13 @@
 <script>
   import { tick } from 'svelte';
+  import ActivityIntro from './ActivityIntro.svelte';
   import AudioClue from './AudioClue.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, updateGame } from './game-state.svelte.js';
   import { clueValue, isDraft, rowCount, youtubeId } from './game.js';
 
   let board = $state();
-  let sound = $state();
+  let intro = $state(false);
   let questionTitle = $state();
   let active = $state(null);
   let revealed = $state(false);
@@ -16,16 +17,18 @@
   async function openClue(column, row) {
     active = { column, row, clue: categories[column].clues[row] };
     revealed = false;
+    intro = active.clue.type === 'activity' && !!game.current.activitySound;
+    if (!intro) await focusQuestion();
+  }
+
+  async function focusQuestion() {
+    intro = false;
     await tick();
-    questionTitle.focus();
-    if (sound) {
-      // Keep native playback controls available if the browser blocks playback.
-      sound.play().catch(() => {});
-    }
+    questionTitle?.focus();
   }
 
   async function returnToBoard(played = false) {
-    sound?.pause();
+    intro = false;
     const { column, row } = active;
     if (played) {
       updateGame((next) => {
@@ -48,16 +51,16 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-{#if active}
+{#if active && intro}
+  <ActivityIntro src={game.current.activitySound.audio} onFinish={focusQuestion} />
+{:else if active}
   {@const clue = active.clue}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
       <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
-        {#if clue.type === 'activity' && game.current.activitySound}
-          <audio bind:this={sound} controls src={game.current.activitySound.audio} aria-label="Activity sound"></audio>
-        {:else if clue.type === 'image'}
+        {#if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />
