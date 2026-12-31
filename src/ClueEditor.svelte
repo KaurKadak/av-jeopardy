@@ -16,6 +16,8 @@
   let videoUrl = $state(untrack(() => clue?.videoUrl ?? ''));
   let usesLink = $derived(type === 'audio' && source === 'youtube');
   let paired = $derived(type === 'videoPair');
+  let pairFormat = $state(untrack(() => clue?.type === 'videoPair' && clue.choices ? 'multiple' : 'text'));
+  let multiple = $derived(type === 'multiple' || (paired && pairFormat === 'multiple'));
   let hasVideo = $derived(type === 'video' || paired);
   let hint = $state(untrack(() => clipDraft(clue)));
   let solution = $state(untrack(() => clipDraft(clue?.answerClip)));
@@ -89,7 +91,7 @@
     if (busy) return;
     if (!question.trim()) error = 'Enter a question.';
     else if (type !== 'multiple' && !paired && !answer.trim()) error = 'Enter an answer.';
-    else if (type === 'multiple' && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
+    else if (multiple && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
     else if (type === 'image' && !image) error = 'Choose an image.';
     else if (type === 'audio' && source === 'file' && !audio) error = 'Choose an audio file.';
     else if (hasVideo) error = clipError(hint, paired ? 'hint video' : 'video') || (paired ? clipError(solution, 'answer video') : '');
@@ -97,12 +99,11 @@
     if (error) return;
 
     const next = { type, question: question.trim(), used: clue?.used ?? false };
-    if (type === 'multiple') {
+    if (multiple) {
       next.choices = choices.map((choice) => choice.trim());
       next.correctChoice = correctChoice;
-    } else {
-      next.answer = answer.trim();
     }
+    if (type !== 'multiple') next.answer = answer.trim();
     if (type === 'image') {
       next.image = image;
       next.imageAlt = imageAlt.trim();
@@ -168,7 +169,16 @@
       <textarea bind:value={question} rows="3" required></textarea>
     </label>
 
-    {#if type === 'multiple'}
+    {#if paired}
+      <label>
+        Answer format
+        <select bind:value={pairFormat}>
+          <option value="text">Video with optional text</option>
+          <option value="multiple">Video with multiple choice</option>
+        </select>
+      </label>
+    {/if}
+    {#if multiple}
       <fieldset class="choice-fields">
         <legend>Answer choices</legend>
         {#each ['A', 'B', 'C', 'D'] as letter, index}
@@ -186,7 +196,8 @@
           {/each}
         </select>
       </label>
-    {:else}
+    {/if}
+    {#if type !== 'multiple'}
       {#if type === 'image'}
         <label>
           Image <span class="field-note">PNG, JPEG, GIF, or WebP up to 5 MB</span>

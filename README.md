@@ -35,3 +35,5 @@ For a single display, choose **Audio file** and upload an MP3, WAV, M4A or Ogg c
 Choose **Video** and select **YouTube link** or **Video file**. For local playback, choose an MP4 or WebM clip up to 25 MB. Check the preview in your game browser before saving. Uploaded clips stay in browser storage and are included in exported games. Large clips increase backup sizes and can slow autosaves.
 
 Choose **Two videos (hint and answer)** to give each stage its own clip. Mix YouTube links and uploads in either order. The written answer is optional. **Reveal answer** replaces the hint with the answer video, and **Hide answer** returns to the hint. Press Play to start each clip.
+
+For a two-video clue, set **Answer format** to **Video with multiple choice**, fill in A–D and select the correct choice. Revealing the answer switches videos and highlights the correct option. Hiding it restores the hint and removes the highlight.

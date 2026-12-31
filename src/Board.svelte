@@ -46,15 +46,9 @@
   {@const clue = active.clue}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
-      <div class="question-content">
+      <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
-        {#if clue.type === 'multiple'}
-          <ol class="choices" type="A">
-            {#each clue.choices as choice, index}
-              <li class:correct={revealed && index === clue.correctChoice}>{choice}</li>
-            {/each}
-          </ol>
-        {:else if clue.type === 'image'}
+        {#if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />
@@ -74,6 +68,14 @@
               ></iframe>
             {/if}
           {/key}
+        {/if}
+
+        {#if clue.type === 'multiple' || (clue.type === 'videoPair' && clue.choices)}
+          <ol class="choices" type="A">
+            {#each clue.choices as choice, index}
+              <li class:correct={revealed && index === clue.correctChoice}>{choice}</li>
+            {/each}
+          </ol>
         {/if}
 
         {#if revealed && (clue.type !== 'videoPair' || clue.answer)}

@@ -106,6 +106,12 @@ function validVideo(clip) {
     /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clip.video);
 }
 
+function validChoices(clue) {
+  return Array.isArray(clue.choices) && clue.choices.length === 4 &&
+    clue.choices.every(isText) && Number.isInteger(clue.correctChoice) &&
+    clue.correctChoice >= 0 && clue.correctChoice < clue.choices.length;
+}
+
 function isClue(clue) {
   if (clue === null) return true;
   if (!clue || !Object.hasOwn(clueTypes, clue.type) ||
@@ -113,9 +119,7 @@ function isClue(clue) {
 
   switch (clue.type) {
     case 'multiple':
-      return Array.isArray(clue.choices) && clue.choices.length === 4 &&
-        clue.choices.every(isText) && Number.isInteger(clue.correctChoice) &&
-        clue.correctChoice >= 0 && clue.correctChoice < clue.choices.length;
+      return validChoices(clue);
     case 'image':
       return typeof clue.image === 'string' &&
         clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
@@ -123,7 +127,8 @@ function isClue(clue) {
     case 'video':
       return isText(clue.answer) && validVideo(clue);
     case 'videoPair':
-      return typeof clue.answer === 'string' && validVideo(clue) && validVideo(clue.answerClip);
+      return typeof clue.answer === 'string' && validVideo(clue) && validVideo(clue.answerClip) &&
+        ((clue.choices === undefined && clue.correctChoice === undefined) || validChoices(clue));
     case 'audio':
       if (clue.audio !== undefined) {
         return isText(clue.answer) && typeof clue.audio === 'string' &&
