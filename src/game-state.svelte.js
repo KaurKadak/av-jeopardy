@@ -51,6 +51,22 @@ export async function loadGame() {
             [clues[0], clues[3]] = [clues[3], clues[0]];
           }
         }
+        // Move the original event activities together with their played state.
+        if (eventGame) {
+          saved.rounds.forEach((round, index) => {
+            for (const { name, clues } of round.categories) {
+              const category = eventGame.rounds[index].categories.find(item => item.name === name);
+              if (!category) continue;
+              const from = name === 'Tao riimi' ? 0 : clues.length - 1;
+              const activity = clues[from];
+              if (activity?.type !== 'activity') continue;
+              const to = category.clues.findIndex(item =>
+                item?.type === 'activity' && item.question === activity.question);
+              if (to < 0 || to === from || clues[to]?.type === 'activity') continue;
+              [clues[from], clues[to]] = [clues[to], clues[from]];
+            }
+          });
+        }
         current = saved;
       }
       saveStatus = eventError ? 'Event unavailable. Reload to try again.' : 'Autosave enabled';

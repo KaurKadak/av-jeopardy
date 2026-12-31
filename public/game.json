@@ -12,14 +12,14 @@
           "name": "Tao riimi",
           "clues": [
             {
-              "type": "activity",
-              "question": "Wig snatch",
-              "used": false
-            },
-            {
               "type": "regular",
               "question": "Lillepoes käib õnnemäng. Iga piletiga võib võita ühe ja sama okkalise lille.",
               "answer": "Roosi loosid",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Wig snatch",
               "used": false
             },
             {
@@ -125,22 +125,21 @@
           "clues": [
             null,
             null,
-            null,
-            null,
             {
               "type": "activity",
               "question": "Otsi üles Grossi Elektra!",
               "used": false
-            }
+            },
+            null,
+            null
           ]
         },
         {
           "name": "Halvasti seletatud film",
           "clues": [
             {
-              "type": "regular",
-              "question": "Laev kaputt, kõik on tuksis.",
-              "answer": "Titanic",
+              "type": "activity",
+              "question": "Topsi asetamine",
               "used": false
             },
             {
@@ -162,8 +161,9 @@
               "used": false
             },
             {
-              "type": "activity",
-              "question": "Topsi asetamine",
+              "type": "regular",
+              "question": "Laev kaputt, kõik on tuksis.",
+              "answer": "Titanic",
               "used": false
             }
           ]
@@ -193,15 +193,15 @@
               "used": false
             },
             {
+              "type": "activity",
+              "question": "Pimetest: milline koolajook on millises topsis?",
+              "used": false
+            },
+            {
               "type": "audio",
               "question": "Millise sarja tunnuslugu see on?",
               "videoUrl": "https://www.youtube.com/watch?v=7uTAIpU0sa0",
               "answer": "Band of Brothers",
-              "used": false
-            },
-            {
-              "type": "activity",
-              "question": "Pimetest: milline koolajook on millises topsis?",
               "used": false
             }
           ]
@@ -272,23 +272,22 @@
           "name": "Kuulus kuppel",
           "clues": [
             null,
-            null,
-            null,
-            null,
             {
               "type": "activity",
               "question": "Ehitage spagettidest ja vahukommidest võimalikult kõrge torn. Aega on 3 minutit!",
               "used": false
-            }
+            },
+            null,
+            null,
+            null
           ]
         },
         {
           "name": "Mis? Kes? Eesti",
           "clues": [
             {
-              "type": "regular",
-              "question": "2. september 2026 · Riigikogu, Tallinn",
-              "answer": "Uue presidendi valimine",
+              "type": "activity",
+              "question": "Vetsupaberi tõmbamine",
               "used": false
             },
             {
@@ -310,8 +309,9 @@
               "used": false
             },
             {
-              "type": "activity",
-              "question": "Vetsupaberi tõmbamine",
+              "type": "regular",
+              "question": "2. september 2026 · Riigikogu, Tallinn",
+              "answer": "Uue presidendi valimine",
               "used": false
             }
           ]
@@ -322,12 +322,12 @@
             null,
             null,
             null,
-            null,
             {
               "type": "activity",
               "question": "Tagurpidi miimika. Iga meeskond saab kaks tegevust.",
               "used": false
-            }
+            },
+            null
           ]
         },
         {
@@ -352,13 +352,9 @@
               "monopolySquare": "tartu"
             },
             {
-              "type": "image",
-              "question": "Selle Tallinna raudteepeatuse kõrval valmis 2024. aasta lõpus eritasandiline raudteeülesõit.",
-              "answer": "Tondi",
-              "used": false,
-              "image": "media/images/Tondi Rotate 180.png",
-              "imageAlt": "Raudteejaam Gonsiori tänava ja Pärnu maantee vahel.",
-              "monopolySquare": "tondi"
+              "type": "activity",
+              "question": "Telefonimäng pika tekstiga „Me armastame Eestit“ stiilis.",
+              "used": false
             },
             {
               "type": "image",
@@ -370,9 +366,13 @@
               "monopolySquare": "viru"
             },
             {
-              "type": "activity",
-              "question": "Telefonimäng pika tekstiga „Me armastame Eestit“ stiilis.",
-              "used": false
+              "type": "image",
+              "question": "Selle Tallinna raudteepeatuse kõrval valmis 2024. aasta lõpus eritasandiline raudteeülesõit.",
+              "answer": "Tondi",
+              "used": false,
+              "image": "media/images/Tondi Rotate 180.png",
+              "imageAlt": "Raudteejaam Gonsiori tänava ja Pärnu maantee vahel.",
+              "monopolySquare": "tondi"
             }
           ]
         }
