@@ -8,7 +8,7 @@
   let question = $state(untrack(() => clue?.question ?? ''));
   let answer = $state(untrack(() => clue?.answer ?? ''));
   let choices = $state(untrack(() => [...(clue?.choices ?? ['', '', '', ''])]));
-  let correctChoice = $state(untrack(() => clue?.correctChoice ?? 0));
+  let correctChoice = $state(untrack(() => clue?.correctChoice === null ? null : clue?.correctChoice ?? 0));
   let image = $state(untrack(() => clue?.image ?? ''));
   let imageAlt = $state(untrack(() => clue?.imageAlt ?? ''));
   let audio = $state(untrack(() => clue?.audio ?? ''));
@@ -96,7 +96,8 @@
 
     if (busy) return;
     if (!question.trim()) error = 'Enter a question.';
-    else if (type !== 'multiple' && !paired && !answer.trim()) error = 'Enter an answer.';
+    else if (type !== 'activity' && type !== 'multiple' && !paired && !answer.trim()) error = 'Enter an answer.';
+    else if (multiple && correctChoice === null) error = 'Choose the correct answer.';
     else if (multiple && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
     else if (type === 'image' && !image) error = 'Choose an image.';
     else if (type === 'audio' && source === 'file' && !audio) error = 'Choose an audio file.';
@@ -109,7 +110,7 @@
       next.choices = choices.map((choice) => choice.trim());
       next.correctChoice = correctChoice;
     }
-    if (type !== 'multiple') next.answer = answer.trim();
+    if (type !== 'multiple' && type !== 'activity') next.answer = answer.trim();
     if (type === 'image') {
       next.image = image;
       next.imageAlt = imageAlt.trim();
@@ -185,7 +186,7 @@
       </select>
     </label>
     <label>
-      Question
+      {type === 'activity' ? 'Activity instructions' : 'Question'}
       <textarea bind:value={question} rows="3" required></textarea>
     </label>
 
@@ -211,13 +212,14 @@
       <label>
         Correct choice
         <select bind:value={correctChoice}>
+          {#if correctChoice === null}<option value={null} disabled>Choose the correct answer</option>{/if}
           {#each ['A', 'B', 'C', 'D'] as letter, index}
             <option value={index}>{letter}</option>
           {/each}
         </select>
       </label>
     {/if}
-    {#if type !== 'multiple'}
+    {#if type !== 'multiple' && type !== 'activity'}
       {#if type === 'image'}
         <label>
           Image <span class="field-note">PNG, JPEG, GIF, or WebP up to 5 MB</span>

@@ -3,7 +3,7 @@
   import AudioClue from './AudioClue.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, updateGame } from './game-state.svelte.js';
-  import { clueValue, rowCount, youtubeId } from './game.js';
+  import { clueValue, isDraft, rowCount, youtubeId } from './game.js';
 
   let board = $state();
   let questionTitle = $state();
@@ -47,6 +47,7 @@
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
       <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+        {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
         {#if clue.type === 'image'}
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
@@ -88,7 +89,9 @@
     </div>
     <div class="question-actions">
       <button class="secondary-button" type="button" onclick={() => returnToBoard()}>Back to board</button>
-      <button class="secondary-button" type="button" onclick={() => { revealed = !revealed; }}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
+      {#if clue.type !== 'activity'}
+        <button class="secondary-button" type="button" onclick={() => { revealed = !revealed; }}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
+      {/if}
       <button class="primary-button" type="button" onclick={() => returnToBoard(true)}>Mark played</button>
     </div>
   </main>
@@ -111,11 +114,11 @@
               <td>
                 <button
                   class:used={clue?.used}
-                  class:empty={!clue}
+                  class:empty={!clue || isDraft(clue)}
                   type="button"
                   data-clue={`${column}:${row}`}
-                  disabled={!clue || clue.used}
-                  aria-label={`${category.name || `Category ${column + 1}`}, ${value} points${clue?.used ? ', played' : !clue ? ', empty' : ''}`}
+                  disabled={!clue || isDraft(clue) || clue.used}
+                  aria-label={`${category.name || `Category ${column + 1}`}, ${value} points${clue?.used ? ', played' : !clue || isDraft(clue) ? ', empty' : ''}`}
                   onclick={() => openClue(column, row)}
                 >{clue?.used ? '✓' : value}</button>
               </td>

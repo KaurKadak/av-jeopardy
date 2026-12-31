@@ -1,1 +1,367 @@
-null
+{
+  "version": 1,
+  "round": 0,
+  "teams": [],
+  "rounds": [
+    {
+      "categories": [
+        {
+          "name": "Tao riimi",
+          "clues": [
+            {
+              "type": "activity",
+              "question": "Wig snatch",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Lillepoes käib õnnemäng. Iga piletiga võib võita ühe ja sama okkalise lille.",
+              "answer": "Roosi loosid",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Elevandil on nohu. Röntgenipildilt selgub, et tema pika nina sees on terve luukere.",
+              "answer": "Kondid londis",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Su vanemate poeg lasi endale käele mustri maalida. Mis on sugulase nahal see punakaspruun taimne värv?",
+              "answer": "Venna henna",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Kaks vatijopes okupanti on nii pisikesed, et mahuvad mõlemad kuue keelega pilli peale.",
+              "answer": "Tiblad kidral",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Khaldsed sõnad",
+          "clues": [
+            {
+              "type": "videoPair",
+              "question": "Call me …",
+              "choices": [
+                "Green gummy bear",
+                "Asparagus",
+                "Christmas tree",
+                "Broccoli"
+              ],
+              "correctChoice": 1,
+              "video": "media/videos/ASparagus cut1.mp4",
+              "answerClip": {
+                "video": "media/videos/Asparagus.mp4"
+              },
+              "answer": "",
+              "used": false
+            },
+            {
+              "type": "videoPair",
+              "question": "Life is …",
+              "choices": [
+                "GTA",
+                "Minecraft",
+                "Roblox",
+                "Box of chocolates"
+              ],
+              "correctChoice": 2,
+              "video": "media/videos/Roblox cut.mp4",
+              "answerClip": {
+                "video": "media/videos/roblox.mp4"
+              },
+              "answer": "",
+              "used": false
+            },
+            {
+              "type": "videoPair",
+              "question": "Have you …",
+              "choices": [
+                "Played rugby",
+                "Gone fishing",
+                "Eaten lobster",
+                "Been in a Maybach"
+              ],
+              "correctChoice": 0,
+              "video": "media/videos/Rugby cut.mp4",
+              "answerClip": {
+                "video": "media/videos/Rugby.mp4"
+              },
+              "answer": "",
+              "used": false
+            },
+            {
+              "type": "videoPair",
+              "question": "Mida ütleb DJ Khaled?",
+              "choices": [
+                "Let’s go golfing",
+                "Gatorade",
+                "Tiger Woods",
+                "Kobe"
+              ],
+              "correctChoice": 1,
+              "video": "media/videos/Gatorade cut.mp4",
+              "answerClip": {
+                "video": "media/videos/Gatorade.mp4"
+              },
+              "answer": "",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Viina joomine",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Kuula ja kuluta",
+          "clues": [
+            null,
+            null,
+            null,
+            null,
+            {
+              "type": "activity",
+              "question": "Otsi üles Grossi Elektra!",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Halvasti seletatud film",
+          "clues": [
+            {
+              "type": "regular",
+              "question": "Laev kaputt, kõik on tuksis.",
+              "answer": "Titanic",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Tusane kosmoseteismeline saab kaneeliallergia ja alustab kogemata kõrbesekti.",
+              "answer": "Dune (2021)",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Terves maailmas on tuhat kohta, kus maailma lõppu ära hoida. Mingid vellod arvavad, et parim koht, kus seda teha, on ikka Lasnamäe kanal keset päist päeva.",
+              "answer": "Tenet",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Kari autiste saadetakse talveks asumisele, kus hakkab igasugust mürglit saama – sebitakse üksteist, kakeldakse sakslastega, upputakse ära ja peetakse filosoofilisi dialooge suva parmuga.",
+              "answer": "Kevade",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Topsi asetamine",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Sarja intro laulud",
+          "clues": [
+            {
+              "type": "audio",
+              "question": "Millise sarja tunnuslugu see on?",
+              "videoUrl": "https://www.youtube.com/watch?v=elZBsxX6SEs",
+              "answer": "How I Met Your Mother",
+              "used": false
+            },
+            {
+              "type": "audio",
+              "question": "Millise sarja tunnuslugu see on?",
+              "videoUrl": "https://www.youtube.com/watch?v=ntr62qu1kd0",
+              "answer": "Sex and the City",
+              "used": false
+            },
+            {
+              "type": "audio",
+              "question": "Millise sarja tunnuslugu see on?",
+              "videoUrl": "https://www.youtube.com/watch?v=TJsPgsYbFDg",
+              "answer": "Full House",
+              "used": false
+            },
+            {
+              "type": "audio",
+              "question": "Millise sarja tunnuslugu see on?",
+              "videoUrl": "https://www.youtube.com/watch?v=7uTAIpU0sa0",
+              "answer": "Band of Brothers",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Pimetest: milline koolajook on millises topsis?",
+              "used": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        {
+          "name": "Kreisiraadio nimed",
+          "clues": [
+            {
+              "type": "multiple",
+              "question": "Milline neist nimedest kõlas „Kreisiraadios“?",
+              "choices": [
+                "Hepa Tiit",
+                "Leo Keemia",
+                "Anu Reksia",
+                "Kopzu Wähk"
+              ],
+              "correctChoice": null,
+              "used": false
+            },
+            {
+              "type": "multiple",
+              "question": "Milline neist nimedest kõlas „Kreisiraadios“?",
+              "choices": [
+                "Ain Zak",
+                "Söör Gei",
+                "Njuu Jork",
+                "Amb Aal"
+              ],
+              "correctChoice": null,
+              "used": false
+            },
+            {
+              "type": "multiple",
+              "question": "Milline neist nimedest kõlas „Kreisiraadios“?",
+              "choices": [
+                "Vjatšeslav Nikumukitse",
+                "Vladimir Pizdets",
+                "Svjatoslav Toonekurg",
+                "Vsevolod Türbel-Ulgus Sulgus"
+              ],
+              "correctChoice": null,
+              "used": false
+            },
+            {
+              "type": "multiple",
+              "question": "Milline neist nimedest kõlas „Kreisiraadios“?",
+              "choices": [
+                "Dolba Joob",
+                "Kuzma Olen",
+                "Toomas Koomas",
+                "Kolju Murru"
+              ],
+              "correctChoice": null,
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Sõudmine",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Kuulus kuppel",
+          "clues": [
+            null,
+            null,
+            null,
+            null,
+            {
+              "type": "activity",
+              "question": "Ehitage spagettidest ja vahukommidest võimalikult kõrge torn. Aega on 3 minutit!",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Mis? Kes? Eesti",
+          "clues": [
+            {
+              "type": "regular",
+              "question": "2. september 2026 · Riigikogu, Tallinn",
+              "answer": "Uue presidendi valimine",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "23.–26. juuli 2026 · Viljandi lossimäed",
+              "answer": "Viljandi folk",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "18. aprill 2026 · Võhandu jõgi, Võrust Lämmijärveni",
+              "answer": "Võhandu maraton",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "6.–7. veebruar 2026 · Otepää",
+              "answer": "Euroopa saunamaraton",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Vetsupaberi tõmbamine",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Sarja toimumiskoht",
+          "clues": [
+            null,
+            null,
+            null,
+            null,
+            {
+              "type": "activity",
+              "question": "Tagurpidi miimika. Iga meeskond saab kaks tegevust.",
+              "used": false
+            }
+          ]
+        },
+        {
+          "name": "Eesti Monopol",
+          "clues": [
+            {
+              "type": "regular",
+              "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
+              "answer": "Viru väljak",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "See maantee algab Tallinnas Viru väljakult ja lõpeb ristumisel Riia–Pihkva teega.",
+              "answer": "Tartu maantee",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Selle Tallinna raudteepeatuse kõrval valmis 2024. aasta lõpus eritasandiline raudteeülesõit.",
+              "answer": "Tondi",
+              "used": false
+            },
+            {
+              "type": "regular",
+              "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
+              "answer": "Sõpruse puiestee",
+              "used": false
+            },
+            {
+              "type": "activity",
+              "question": "Telefonimäng pika tekstiga „Me armastame Eestit“ stiilis.",
+              "used": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

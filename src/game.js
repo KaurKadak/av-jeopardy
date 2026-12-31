@@ -1,4 +1,5 @@
 export const clueTypes = {
+  activity: 'Activity',
   regular: 'Question & answer',
   multiple: 'Multiple choice',
   image: 'Image',
@@ -107,10 +108,14 @@ function validVideo(clip) {
     /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clip.video);
 }
 
+export function isDraft(clue) {
+  return clue?.type === 'multiple' && clue.correctChoice === null;
+}
+
 function validChoices(clue) {
   return Array.isArray(clue.choices) && clue.choices.length === 4 &&
-    clue.choices.every(isText) && Number.isInteger(clue.correctChoice) &&
-    clue.correctChoice >= 0 && clue.correctChoice < clue.choices.length;
+    clue.choices.every(isText) && (isDraft(clue) || (Number.isInteger(clue.correctChoice) &&
+    clue.correctChoice >= 0 && clue.correctChoice < clue.choices.length));
 }
 
 function isClue(clue) {
@@ -119,6 +124,8 @@ function isClue(clue) {
       !isText(clue.question) || typeof clue.used !== 'boolean') return false;
 
   switch (clue.type) {
+    case 'activity':
+      return true;
     case 'multiple':
       return validChoices(clue);
     case 'image':

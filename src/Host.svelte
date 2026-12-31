@@ -2,7 +2,7 @@
   import ClueEditor from './ClueEditor.svelte';
   import TeamScore from './TeamScore.svelte';
   import { game, replaceGame, updateGame } from './game-state.svelte.js';
-  import { clueValue, isGame, portableGame, roundLabels, rowCount } from './game.js';
+  import { clueValue, isDraft, isGame, portableGame, roundLabels, rowCount } from './game.js';
 
   let round = $state(0);
   let column = $state(0);
@@ -201,11 +201,13 @@
                 <button
                   type="button"
                   class:filled={clue}
+                  class:draft={isDraft(clue)}
+                  title={isDraft(clue) ? 'Choose the correct answer' : undefined}
                   class:played={clue?.used}
                   aria-pressed={column === index && row === slot}
-                  aria-label={`${item.name || `Category ${index + 1}`}, ${points} points, ${clue?.used ? 'played' : clue ? 'ready' : 'empty'}`}
+                  aria-label={`${item.name || `Category ${index + 1}`}, ${points} points, ${clue?.used ? 'played' : isDraft(clue) ? 'choose correct answer' : clue ? 'ready' : 'empty'}`}
                   onclick={() => { column = index; row = slot; }}
-                >{points}</button>
+                >{points}{isDraft(clue) ? '?' : ''}</button>
               {/each}
             </div>
           </div>
