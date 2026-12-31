@@ -335,35 +335,12 @@
           "clues": [
             {
               "type": "image",
-              "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
-              "answer": "Sõpruse puiestee",
-              "used": false,
-              "image": "media/images/Sopruse Puiestee Rotate 180.png",
-              "imageAlt": "Roosa kinnistu Mustamäe tee kõrval.",
-              "monopolySquare": "sopruse"
-            },
-            {
-              "type": "image",
               "question": "See maantee algab Tallinnas Viru väljakult ja lõpeb ristumisel Riia–Pihkva teega.",
               "answer": "Tartu maantee",
               "used": false,
               "image": "media/images/Tartu Maantee Rotate 180.png",
               "imageAlt": "Punane kinnistu Pärnu maantee ja küsimärgi vahel.",
               "monopolySquare": "tartu"
-            },
-            {
-              "type": "activity",
-              "question": "Telefonimäng pika tekstiga „Me armastame Eestit“ stiilis.",
-              "used": false
-            },
-            {
-              "type": "image",
-              "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
-              "answer": "Viru väljak",
-              "used": false,
-              "image": "media/images/Viru Valjak.png",
-              "imageAlt": "Roheline kinnistu ühiskassa ja raudtee vahel.",
-              "monopolySquare": "viru"
             },
             {
               "type": "image",
@@ -373,6 +350,29 @@
               "image": "media/images/Tondi Rotate 180.png",
               "imageAlt": "Raudteejaam Gonsiori tänava ja Pärnu maantee vahel.",
               "monopolySquare": "tondi"
+            },
+            {
+              "type": "activity",
+              "question": "Telefonimäng pika tekstiga „Me armastame Eestit“ stiilis.",
+              "used": false
+            },
+            {
+              "type": "image",
+              "question": "Samanimeline bänd alustas tegevust 2002. aastal. Nende lugude hulka kuuluvad „Rahu, ainult rahu“ ja „1905“.",
+              "answer": "Sõpruse puiestee",
+              "used": false,
+              "image": "media/images/Sopruse Puiestee Rotate 180.png",
+              "imageAlt": "Roosa kinnistu Mustamäe tee kõrval.",
+              "monopolySquare": "sopruse"
+            },
+            {
+              "type": "image",
+              "question": "Siin kohtuvad Pärnu maantee, Narva maantee ja Mere puiestee. Väljakul asub ringristmik.",
+              "answer": "Viru väljak",
+              "used": false,
+              "image": "media/images/Viru Valjak.png",
+              "imageAlt": "Roheline kinnistu ühiskassa ja raudtee vahel.",
+              "monopolySquare": "viru"
             }
           ]
         }

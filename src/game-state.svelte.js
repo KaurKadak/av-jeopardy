@@ -45,11 +45,6 @@ export async function loadGame() {
               item.question === clue.question && item.answer === clue.answer);
             return match ? { ...match, used: clue.used } : clue;
           });
-          const clues = local.clues;
-          if (clues[0]?.monopolySquare === 'viru' && clues[3]?.monopolySquare === 'sopruse' &&
-              published.clues[0]?.monopolySquare === 'sopruse' && published.clues[3]?.monopolySquare === 'viru') {
-            [clues[0], clues[3]] = [clues[3], clues[0]];
-          }
         }
         // Move the original event activities together with their played state.
         if (eventGame) {
@@ -66,6 +61,16 @@ export async function loadGame() {
               [clues[from], clues[to]] = [clues[to], clues[from]];
             }
           });
+        }
+        if (published && local) {
+          // Reorder only shared properties, keeping custom clues and activities in place.
+          const squares = new Map(local.clues.filter(c => c?.monopolySquare)
+            .map(c => [c.monopolySquare, c]));
+          const order = published.clues.map(c => c?.monopolySquare).filter(id => squares.has(id));
+          const slots = local.clues.flatMap((c, i) => order.includes(c?.monopolySquare) ? [i] : []);
+          if (slots.length === order.length && new Set(order).size === order.length) {
+            slots.forEach((slot, i) => { local.clues[slot] = squares.get(order[i]); });
+          }
         }
         current = saved;
       }
