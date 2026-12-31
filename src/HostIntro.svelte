@@ -28,11 +28,12 @@
 
   onMount(() => {
     const photo = new Image();
+    const crew = new Image();
     const ctx = canvas.getContext('2d');
     let frame;
     function draw(now) {
       const t = reduced ? 6 : Math.max(0, (now - start) / 1000);
-      drawScene(ctx, photo, t);
+      drawScene(ctx, photo, crew, t);
       if (t >= 5.5) done = true;
       if (!reduced) frame = requestAnimationFrame(draw);
     }
@@ -40,19 +41,22 @@
       const dpr = Math.min(2, window.devicePixelRatio);
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
-      if (ready && reduced) drawScene(ctx, photo, 6);
+      if (ready && reduced) drawScene(ctx, photo, crew, 6);
     }
     resize();
     window.addEventListener('resize', resize);
-    photo.onload = () => {
+    let loaded = 0;
+    photo.onload = crew.onload = () => {
+      if (++loaded < 2) return;
       ready = true;
       replay();
       frame = requestAnimationFrame(draw);
     };
-    photo.onerror = () => { failed = true; };
+    photo.onerror = crew.onerror = () => { failed = true; };
+    crew.src = './media/images/banana-crew.png';
     photo.src = './media/images/hosts.png';
     return () => {
-      photo.onload = photo.onerror = null;
+      photo.onload = photo.onerror = crew.onload = crew.onerror = null;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
     };

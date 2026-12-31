@@ -3,7 +3,7 @@ const tau = 2 * Math.PI;
 const clamp = x => Math.min(1, Math.max(0, x));
 const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
-export function drawScene(c, photo, t) {
+export function drawScene(c, photo, crew, t) {
   const scale = Math.min(c.canvas.width / 1600, c.canvas.height / 900);
   const w = c.canvas.width / scale, h = c.canvas.height / scale;
   const left = 800 - w / 2, right = 800 + w / 2, bottom = 450 + h / 2;
@@ -55,6 +55,44 @@ export function drawScene(c, photo, t) {
   }
   wave(460, 7, 1, '#fff');
   wave(471, 7, 1, '#0cc1ce');
+  // The cheering boat rides the far wave, behind the hosts and their spray.
+  const cheer = smooth((t - 1.1) / .7);
+  const hop = Math.max(0, Math.sin((t - 1.45) * 7)) ** 2;
+  const boatX = 1290 + 82*smooth(t/2.5) + 10*Math.sin(t*1.6);
+  const boatY = 527 + 8*Math.sin(t*3) - 24*hop*cheer;
+  c.save();
+  c.translate(boatX, boatY);
+  c.rotate(.05*Math.sin(t*3.5) + .025*hop);
+  oval(0, 0, 201, 12, '#057bad');
+  c.drawImage(crew, -201, -268, 402, 268);
+  for (let i=0; i<24; i++) {
+    const f = (t + i*.618)%1;
+    oval((i%2 ? 1 : -1)*(118+98*f), -8-65*f*(1-f), 13*(1-f), 5*(1-f), '#edffff');
+  }
+  // Comic emphasis strokes fan out from the waving hands.
+  c.lineCap = 'round';
+  for (const [px, py, tilt] of [[-98,-237,-.6],[52,-280,.25]]) {
+    c.save();
+    c.translate(px,py);
+    c.rotate(tilt);
+    c.globalAlpha = cheer*(.55+.45*hop);
+    for (let j=-1; j<=1; j++) {
+      c.save();
+      c.rotate(j*.62);
+      c.beginPath();
+      c.moveTo(0,-6-hop*4);
+      c.lineTo(0,-20-hop*13+(j ? 4 : 0));
+      c.lineWidth=10;
+      c.strokeStyle='#102858';
+      c.stroke();
+      c.lineWidth=5;
+      c.strokeStyle='#ffdf57';
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+  c.restore();
   wave(537, 15, 2, '#078dc8');
   wave(610, 21, 2.4, gradient(580, 930, '#0b6eba', '#08276a'));
   const pull = smooth((t-.55)/2.35);
