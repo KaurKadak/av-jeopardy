@@ -29,34 +29,36 @@
   onMount(() => {
     const photo = new Image();
     const crew = new Image();
+    const friends = new Image();
     const ctx = canvas.getContext('2d');
     let frame;
     function draw(now) {
-      const t = reduced ? 6 : Math.max(0, (now - start) / 1000);
-      drawScene(ctx, photo, crew, t);
-      if (t >= 5.5) done = true;
+      const t = reduced ? 30 : Math.max(0, (now - start) / 1000);
+      drawScene(ctx, photo, crew, friends, t);
+      if (t >= 30) done = true;
       if (!reduced) frame = requestAnimationFrame(draw);
     }
     function resize() {
       const dpr = Math.min(2, window.devicePixelRatio);
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
-      if (ready && reduced) drawScene(ctx, photo, crew, 6);
+      if (ready && reduced) drawScene(ctx, photo, crew, friends, 30);
     }
     resize();
     window.addEventListener('resize', resize);
     let loaded = 0;
-    photo.onload = crew.onload = () => {
-      if (++loaded < 2) return;
+    photo.onload = crew.onload = friends.onload = () => {
+      if (++loaded < 3) return;
       ready = true;
       replay();
       frame = requestAnimationFrame(draw);
     };
-    photo.onerror = crew.onerror = () => { failed = true; };
+    photo.onerror = crew.onerror = friends.onerror = () => { failed = true; };
+    friends.src = './media/images/friends.png';
     crew.src = './media/images/banana-crew.png';
     photo.src = './media/images/hosts.png';
     return () => {
-      photo.onload = photo.onerror = crew.onload = crew.onerror = null;
+      photo.onload = photo.onerror = crew.onload = crew.onerror = friends.onload = friends.onerror = null;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
     };
@@ -98,13 +100,13 @@
     position: absolute; top: 5%; width: 100%; font-size: min(8.5vw, 15.1dvh);
     color: #ffdf57; -webkit-text-stroke: .07em #102858; paint-order: stroke fill;
     text-shadow: 0 .065em #102858, 0 .1em #fff;
-    animation: title .55s 3.15s cubic-bezier(.22,1.55,.44,1) both;
+    animation: title .55s 22s cubic-bezier(.22,1.55,.44,1) both;
   }
   .names { position: absolute; top: 74%; width: 100%; display: flex; justify-content: center; gap: 2%; }
   span { --tilt: -4deg; background: #102858; color: white; font-size: min(3.2vw, 5.7dvh);
     padding: .18em .65em; border: .09em solid white; box-shadow: .1em .13em #ffcd33;
-    transform: rotate(var(--tilt)); animation: pop .48s 4s cubic-bezier(.22,1.55,.44,1) both; }
-  span + span { --tilt: 3deg; animation-delay: 4.7s; }
+    transform: rotate(var(--tilt)); animation: pop .48s 25s cubic-bezier(.22,1.55,.44,1) both; }
+  span + span { --tilt: 3deg; animation-delay: 27s; }
   @keyframes pop { from { opacity: 0; transform: translateY(60%) scale(.3) rotate(var(--tilt)); } }
   @keyframes title { from { opacity: 0; transform: scale(2) rotate(-8deg); } }
   nav { position: absolute; bottom: 2.5dvh; display: flex; align-items: center; gap: 8px; }
