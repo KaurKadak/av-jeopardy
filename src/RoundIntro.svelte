@@ -24,7 +24,7 @@
 
   function schedule() {
     clearTimeout(timer);
-    timer = setTimeout(advance, step < 0 ? 1800 : 2800);
+    timer = setTimeout(advance, step < 0 ? 3600 : 5600);
   }
 
   function finish() {
@@ -93,10 +93,10 @@
     content: ''; position: absolute; z-index: -1; width: 200vmax; height: 200vmax;
     top: 45%; left: 50%; translate: -50% -50%;
     background: repeating-conic-gradient(#ffffff06 0 7deg, transparent 7deg 15deg);
-    animation: spin 80s linear infinite;
+    animation: spin 160s linear infinite;
   }
   .stage { align-self: center; padding: 5vh 5vw 0; text-align: center; outline: none; }
-  section { animation: arrive .4s cubic-bezier(.16,.88,.36,1.22) both; }
+  section { animation: arrive .8s cubic-bezier(.16,.88,.36,1.22) both; }
   .eyebrow { color: #d3e2ff; font-weight: 750; text-transform: uppercase; letter-spacing: .18em; font-size: clamp(14px, 2vw, 30px); }
   h1 { margin: 3dvh auto; font-size: clamp(2.4rem, min(9vw, 16dvh), 10rem); color: #ffda84;
     text-shadow: 0 .045em #8b4e17, 0 .09em .2em #08163f; text-wrap: balance; overflow-wrap: anywhere; }
@@ -104,7 +104,7 @@
   .track { display: flex; width: min(60vw, 580px); margin: 4dvh auto; gap: 8px; }
   .track div { height: 6px; flex: 1; background: #ffffff33; border-radius: 6px; overflow: hidden; }
   .track .past, .current::after { background: #ffda84; }
-  .current::after { content: ''; display: block; height: 100%; transform-origin: left; animation: fill 2.8s linear both; }
+  .current::after { content: ''; display: block; height: 100%; transform-origin: left; animation: fill 5.6s linear both; }
   nav { display: flex; justify-content: center; gap: 16px; padding-bottom: 4dvh; }
   .skip { background: none; border: 0; color: #dae6ff; }
   @keyframes arrive { from { opacity: 0; transform: translateY(20px) scale(.86); } }
