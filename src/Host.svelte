@@ -5,6 +5,7 @@
   import { clueValue, isDraft, isGame, portableGame, readAudio, roundLabels, rowCount } from './game.js';
 
   let round = $state(0);
+  let showClues = $state(false);
   let column = $state(0);
   let row = $state(0);
   let editorRevision = $state(0);
@@ -227,53 +228,59 @@
 <section class="host-clues" aria-labelledby="clues-title">
   <div class="section-heading">
     <h2 id="clues-title">Clues</h2>
+    <button class="secondary-button" type="button" aria-expanded={showClues}
+      aria-controls="host-questions" onclick={() => { showClues = !showClues; }}>
+      {showClues ? 'Hide questions' : 'Show questions'}
+    </button>
+  </div>
+  <div id="host-questions" hidden={!showClues}>
     <div class="segmented" role="group" aria-label="Round to edit">
       {#each roundLabels as label, index}
         <button type="button" aria-pressed={round === index} onclick={() => { round = index; }}>{label}</button>
       {/each}
     </div>
-  </div>
 
-  <div class="editor-layout">
-    <div class="panel clue-picker">
-      {#key round}
-        {#each categories as item, index}
-          <div class="category-editor">
-            <label>
-              <span>Category {index + 1}</span>
-              <input value={item.name} placeholder="Enter a category name" onchange={(event) => renameCategory(event, index)} />
-            </label>
-            <div class="clue-slots" role="group" aria-label={item.name || `Category ${index + 1}`}>
-              {#each Array(rowCount) as _, slot}
-                {@const clue = item.clues[slot]}
-                {@const points = clueValue(round, slot)}
-                <button
-                  type="button"
-                  class:filled={clue}
-                  class:draft={isDraft(clue)}
-                  title={isDraft(clue) ? 'Choose the correct answer' : undefined}
-                  class:played={clue?.used}
-                  aria-pressed={column === index && row === slot}
-                  aria-label={`${item.name || `Category ${index + 1}`}, ${points} points, ${clue?.used ? 'played' : isDraft(clue) ? 'choose correct answer' : clue ? 'ready' : 'empty'}`}
-                  onclick={() => { column = index; row = slot; }}
-                >{points}{isDraft(clue) ? '?' : ''}</button>
-              {/each}
+    <div class="editor-layout">
+      <div class="panel clue-picker">
+        {#key round}
+          {#each categories as item, index}
+            <div class="category-editor">
+              <label>
+                <span>Category {index + 1}</span>
+                <input value={item.name} placeholder="Enter a category name" onchange={(event) => renameCategory(event, index)} />
+              </label>
+              <div class="clue-slots" role="group" aria-label={item.name || `Category ${index + 1}`}>
+                {#each Array(rowCount) as _, slot}
+                  {@const clue = item.clues[slot]}
+                  {@const points = clueValue(round, slot)}
+                  <button
+                    type="button"
+                    class:filled={clue}
+                    class:draft={isDraft(clue)}
+                    title={isDraft(clue) ? 'Choose the correct answer' : undefined}
+                    class:played={clue?.used}
+                    aria-pressed={column === index && row === slot}
+                    aria-label={`${item.name || `Category ${index + 1}`}, ${points} points, ${clue?.used ? 'played' : isDraft(clue) ? 'choose correct answer' : clue ? 'ready' : 'empty'}`}
+                    onclick={() => { column = index; row = slot; }}
+                  >{points}{isDraft(clue) ? '?' : ''}</button>
+                {/each}
+              </div>
             </div>
-          </div>
-        {/each}
+          {/each}
+        {/key}
+      </div>
+
+      {#key `${round}:${column}:${row}:${editorRevision}`}
+        <ClueEditor
+          clue={category.clues[row]}
+          value={clueValue(round, row)}
+          category={category.name || `Category ${column + 1}`}
+          onSave={setClue}
+          onDelete={() => setClue(null)}
+          onRestore={() => setClue({ ...category.clues[row], used: false })}
+        />
       {/key}
     </div>
-
-    {#key `${round}:${column}:${row}:${editorRevision}`}
-      <ClueEditor
-        clue={category.clues[row]}
-        value={clueValue(round, row)}
-        category={category.name || `Category ${column + 1}`}
-        onSave={setClue}
-        onDelete={() => setClue(null)}
-        onRestore={() => setClue({ ...category.clues[row], used: false })}
-      />
-    {/key}
   </div>
 </section>
 
