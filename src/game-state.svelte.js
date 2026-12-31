@@ -72,12 +72,16 @@ export async function loadGame() {
             slots.forEach((slot, i) => { local.clues[slot] = squares.get(order[i]); });
           }
         }
-        const locations = saved.rounds[1].categories.find(c => c.name === 'Sarja toimumiskoht');
-        const photos = eventGame?.rounds[1].categories.find(c => c.name === 'Sarja toimumiskoht');
-        if (locations && photos && !saved.locationPhotosAdded) {
-          locations.clues = locations.clues.map((clue, i) =>
+        for (const [name, flag] of [
+          ['Sarja toimumiskoht', 'locationPhotosAdded'],
+          ['Kuulus kuppel', 'portraitPhotosAdded'],
+        ]) {
+          const category = saved.rounds[1].categories.find(c => c.name === name);
+          const photos = eventGame?.rounds[1].categories.find(c => c.name === name);
+          if (!category || !photos || saved[flag]) continue;
+          category.clues = category.clues.map((clue, i) =>
             clue ?? (photos.clues[i]?.type === 'image' ? photos.clues[i] : null));
-          saved.locationPhotosAdded = true;
+          saved[flag] = true;
         }
         current = saved;
       }

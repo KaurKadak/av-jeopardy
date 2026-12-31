@@ -11,6 +11,7 @@
   let choices = $state(untrack(() => [...(clue?.choices ?? ['', '', '', ''])]));
   let correctChoice = $state(untrack(() => clue?.correctChoice === null ? null : clue?.correctChoice ?? 0));
   let image = $state(untrack(() => clue?.image ?? ''));
+  let answerImage = $state(untrack(() => clue?.answerPhoto?.image ?? ''));
   let imageAlt = $state(untrack(() => clue?.imageAlt ?? ''));
   let audio = $state(untrack(() => clue?.audio ?? ''));
   let source = $state(untrack(() => clue?.audio ? 'file' : 'youtube'));
@@ -69,7 +70,7 @@
   let busy = $derived(readingFile || (hasVideo && hint.pending) || (paired && solution.pending));
   let fileRequest = 0;
 
-  async function loadFile(event) {
+  async function loadFile(event, forAnswer = false) {
     const file = event.currentTarget.files[0];
     if (!file) return;
     const request = ++fileRequest;
@@ -82,6 +83,7 @@
       const loaded = await readers[mediaType](file);
       if (request !== fileRequest) return;
       if (mediaType === 'audio') audio = loaded;
+      else if (forAnswer) answerImage = loaded;
       else image = loaded;
     } catch (failure) {
       if (request === fileRequest) error = failure.message;
@@ -115,6 +117,7 @@
     if (type === 'image') {
       next.image = image;
       if (clue?.monopolySquare && image === clue.image) next.monopolySquare = clue.monopolySquare;
+      if (answerImage && !next.monopolySquare) next.answerPhoto = { image: answerImage };
       next.imageAlt = imageAlt.trim();
     }
     if (type === 'audio' && source === 'file') next.audio = audio;
@@ -234,6 +237,16 @@
           Image description <span class="field-note">Optional</span>
           <input bind:value={imageAlt} />
         </label>
+        {#if !clue?.monopolySquare || image !== clue.image}
+          <label>
+            Answer image <span class="field-note">Optional · shown on reveal</span>
+            <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={readingFile} onchange={(event) => loadFile(event, true)} />
+          </label>
+          {#if answerImage}
+            <img class="image-preview" src={answerImage} alt="Answer preview" />
+            <button type="button" class="text-button" onclick={() => { answerImage = ''; }}>Remove answer image</button>
+          {/if}
+        {/if}
       {:else if hasVideo}
         {@render videoField(hint, paired ? 'Hint video' : 'Video')}
         {#if paired}

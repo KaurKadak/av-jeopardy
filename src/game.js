@@ -119,6 +119,11 @@ function validChoices(clue) {
     clue.correctChoice >= 0 && clue.correctChoice < clue.choices.length));
 }
 
+function validImage(image) {
+  return isHosted(image, 'image') || (typeof image === 'string' &&
+    image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 && imagePattern.test(image));
+}
+
 function isClue(clue) {
   if (clue === null) return true;
   if (!clue || !Object.hasOwn(clueTypes, clue.type) ||
@@ -130,10 +135,8 @@ function isClue(clue) {
     case 'multiple':
       return validChoices(clue);
     case 'image':
-      if (isHosted(clue.image, 'image')) return typeof clue.imageAlt === 'string' && isText(clue.answer);
-      return typeof clue.image === 'string' &&
-        clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
-        imagePattern.test(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer);
+      return validImage(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer) &&
+        (clue.answerPhoto === undefined || validImage(clue.answerPhoto?.image));
     case 'video':
       return isText(clue.answer) && validVideo(clue);
     case 'videoPair':
@@ -185,7 +188,10 @@ export function* mediaFields(board) {
     for (const category of round.categories) {
       for (const clue of category.clues) {
         if (!clue) continue;
-        if (clue.type === 'image') yield [clue, 'image'];
+        if (clue.type === 'image') {
+          yield [clue, 'image'];
+          if (clue.answerPhoto) yield [clue.answerPhoto, 'image'];
+        }
         if (clue.type === 'audio' && clue.audio) yield [clue, 'audio'];
         if (['video', 'videoPair'].includes(clue.type) && clue.video) yield [clue, 'video'];
         if (clue.type === 'videoPair' && clue.answerClip.video) yield [clue.answerClip, 'video'];

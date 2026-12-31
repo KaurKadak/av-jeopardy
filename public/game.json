@@ -272,15 +272,55 @@
         {
           "name": "Kuulus kuppel",
           "clues": [
-            null,
+            {
+              "type": "image",
+              "question": "Kelle kuppel see on?",
+              "answer": "Alar Karis",
+              "used": false,
+              "image": "media/images/bald/AlarKarisHead.png",
+              "imageAlt": "Lähivõte pealaest",
+              "answerPhoto": {
+                "image": "media/images/bald/AlarKarisFull.png"
+              }
+            },
             {
               "type": "activity",
               "question": "Ehitage spagettidest ja vahukommidest võimalikult kõrge torn. Aega on 3 minutit!",
               "used": false
             },
-            null,
-            null,
-            null
+            {
+              "type": "image",
+              "question": "Kelle kuppel see on?",
+              "answer": "Martin Herem",
+              "used": false,
+              "image": "media/images/bald/MartinHeremHead.png",
+              "imageAlt": "Lähivõte pealaest",
+              "answerPhoto": {
+                "image": "media/images/bald/MartinHeremFull.png"
+              }
+            },
+            {
+              "type": "image",
+              "question": "Kelle kuppel see on?",
+              "answer": "Mikael Meema",
+              "used": false,
+              "image": "media/images/bald/MikaelMeemaHead.png",
+              "imageAlt": "Lähivõte pealaest",
+              "answerPhoto": {
+                "image": "media/images/bald/MikaelMeemaFull.png"
+              }
+            },
+            {
+              "type": "image",
+              "question": "Kelle kuppel see on?",
+              "answer": "Oleg Gross",
+              "used": false,
+              "image": "media/images/bald/OlegGrossHead.png",
+              "imageAlt": "Lähivõte pealaest",
+              "answerPhoto": {
+                "image": "media/images/bald/OlegGrossFull.png"
+              }
+            }
           ]
         },
         {
@@ -407,5 +447,6 @@
         }
       ]
     }
-  ]
+  ],
+  "portraitPhotosAdded": true
 }

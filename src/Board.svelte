@@ -59,7 +59,7 @@
   {@const layout = layoutFor(clue)}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
-      <div class="question-content" class:property-card={!!layout || (clue.type === 'image' && categories[active.column].name === 'Sarja toimumiskoht')} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+      <div class="question-content" class:property-card={!!layout || (clue.type === 'image' && (clue.answerPhoto || categories[active.column].name === 'Sarja toimumiskoht'))} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         <div class="clue-meta">
           <span>{categories[active.column].name || `Category ${active.column + 1}`}</span>
           <b>{clueValue(round, active.row)}</b>
@@ -69,7 +69,12 @@
         {#if layout}
           <MonopolyImage {clue} {layout} {revealed} />
         {:else if clue.type === 'image'}
-          <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
+          {@const showPhoto = revealed && clue.answerPhoto}
+          {#key showPhoto}
+            <img class="clue-image" class:portrait={!!clue.answerPhoto}
+              src={showPhoto ? clue.answerPhoto.image : clue.image}
+              alt={showPhoto ? clue.answer : clue.imageAlt} />
+          {/key}
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />
         {:else if clue.type === 'video' || clue.type === 'videoPair'}
