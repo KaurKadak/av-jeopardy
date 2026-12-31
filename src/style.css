@@ -43,20 +43,90 @@ h3 { font-size: 1rem; }
 .segmented button[aria-pressed="true"] { background: #303d5c; color: #fff; }
 
 .game-view {
-  --board-gap: clamp(4px, 0.65vw, 10px);
+  --board-gap: clamp(4px, .8vw, 15px);
+  --radius: clamp(8px, 1vw, 18px);
+  background: radial-gradient(ellipse at top, #172954, #090f21 85%);
+  padding: clamp(0px, .55vw, 12px);
   display: grid;
   grid-template-rows: minmax(290px, 1fr) auto;
   height: 100vh;
   height: 100dvh;
 }
 .clue-board { width: 100%; height: 100%; table-layout: fixed; border-spacing: var(--board-gap); }
-.clue-board th { height: clamp(44px, 11dvh, 105px); padding: 6px 3px; background: #202a44; border: 1px solid #344263; border-radius: 9px; color: #e5eaff; font-size: clamp(0.72rem, 2.1vw, 2.4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.clue-board th {
+  height: clamp(52px, 11dvh, 105px);
+  padding: 4px 4px 12px;
+  position: relative;
+  color: #f4f6ff;
+  font-size: clamp(.7rem, 1.85vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.clue-board th::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffce75, transparent);
+}
 .clue-board td { position: relative; height: 38px; padding: 0; }
-.clue-board button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 1px solid #4d61a0; border-radius: 9px; background: #253967; color: var(--accent); font-size: clamp(1rem, min(4vw, 9dvh), 4.5rem); font-weight: 800; font-variant-numeric: tabular-nums; transition: background 130ms ease, border-color 130ms ease; }
-.clue-board button:hover:not(:disabled) { background: #334d86; border-color: #9babdb; }
-.clue-board button:focus-visible { outline-offset: -4px; }
-.clue-board button.empty { border-color: #2c3c63; background: #1b2846; color: #9aa8c5; }
-.clue-board button.used { border-color: #2c3c63; background: #171f33; color: #9aa8c5; }
+.clue-board button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #496bcc;
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at top, #476fe094, transparent 78%),
+    linear-gradient(155deg, #274993, #19377e 65%, #132d6d);
+  box-shadow: inset 0 1px #ffffff38, inset 0 -4px #071a514f, 0 4px 8px #03081666;
+  color: var(--accent);
+  font-size: clamp(1rem, min(4.3vw, 8.5dvh), 5rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.clue-board button:enabled span {
+  background: linear-gradient(#fff4cc 12%, #ffda84 53%, #ffb84c 85%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #673710) drop-shadow(0 3px 4px #091c5999);
+}
+.clue-board button:enabled::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, #ffffff20 45%, transparent 68%);
+  transform: translateX(-100%);
+}
+@media (hover: hover) {
+  .clue-board button:hover:enabled {
+    transform: translateY(-2px);
+    border-color: #ffda84;
+    box-shadow: inset 0 0 0 1px #ffda84, 0 4px 16px #416fe65c;
+  }
+  .clue-board button:hover:enabled::before { transform: translateX(100%); transition: transform .55s ease; }
+}
+.clue-board button:enabled:active { transform: scale(.97); }
+.clue-board button:focus-visible { outline: 3px solid #ffe4a3; outline-offset: -4px; }
+.clue-board button:disabled {
+  border-color: #273758;
+  background: #111d37a8;
+  color: #64779d;
+  box-shadow: inset 0 2px 8px #070d2044;
+}
+.clue-board button.used { color: #81b9b1; background: #102338; }
+@media (forced-colors: active) {
+  .clue-board button:enabled span { color: ButtonText; filter: none; }
+}
 .board-footer { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--board-gap); padding: 0 var(--board-gap) var(--board-gap); }
 .host-link { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 6px; color: var(--muted); font: 16px/1 system-ui, sans-serif; text-decoration: none; }
 .host-link:hover, .host-link:focus-visible { background: var(--surface-raised); color: var(--accent); }
@@ -118,20 +188,77 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
 .backup-panel p { margin-top: 10px; }
 
 .question-view {
+  background: radial-gradient(ellipse at top, #1d356b, #0b132b 78%);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
 }
-.question-scroll { display: flex; flex-direction: column; overflow: auto; padding: clamp(16px, 4vw, 56px); }
-.question-content { width: min(100%, 1120px); margin: auto; text-align: center; }
+.question-scroll { display: flex; flex-direction: column; overflow: auto; padding: clamp(10px, 2.2dvh, 30px) 3vw; }
+.question-content {
+  width: min(100%, 1120px);
+  margin: auto;
+  padding: clamp(14px, 3dvh, 42px) clamp(12px, 3vw, 48px);
+  text-align: center;
+  background: linear-gradient(155deg, #203e80, #152b5e 55%, #11224a);
+  border: 1px solid #4763a0;
+  border-radius: clamp(14px, 2vw, 30px);
+  box-shadow: inset 0 1px #ffffff25, 0 14px 40px #04081855;
+}
+.clue-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85em;
+  color: #cbd9ff;
+  font-size: clamp(.8rem, 1.4vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: .035em;
+  margin-bottom: clamp(10px, 2dvh, 24px);
+  overflow-wrap: anywhere;
+}
+.clue-meta b { border-radius: 2em; background: #ffda89; color: #12244d; padding: .18em .75em; }
 .question-content h1 { font-size: clamp(1.75rem, 5vw, 4.75rem); white-space: pre-wrap; overflow-wrap: anywhere; }
 .question-content h1:focus { outline: none; }
 .clue-image { display: block; max-width: 100%; max-height: 56dvh; margin: 20px auto 0; object-fit: contain; border-radius: 8px; }
 .clue-video { display: block; width: min(100%, 96dvh); margin: 20px auto 0; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #0c111d; }
-.choices { display: grid; gap: 8px; max-width: 780px; margin: 20px auto 0; padding-left: 34px; text-align: start; font-size: clamp(1rem, 2.4vw, 2rem); }
-.choices li { padding: 9px 10px; background: #26334e; border-radius: 7px; overflow-wrap: anywhere; }
-.choices li.correct { outline: 1px solid #b0e8bf; color: #b0e8bf; }
+.choices {
+  display: grid;
+  gap: 10px;
+  max-width: 900px;
+  margin: 16px auto 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: choice;
+  text-align: start;
+  font-size: clamp(1rem, min(2.2vw, 3.5dvh), 2rem);
+}
+.choices li {
+  counter-increment: choice;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7em;
+  align-items: center;
+  padding: .38em .6em;
+  background: #0e2049;
+  border: 1px solid #435f9c;
+  border-radius: .6em;
+  overflow-wrap: anywhere;
+}
+.choices li::before {
+  content: counter(choice, upper-alpha);
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  font-size: .82em;
+  font-weight: 800;
+  color: #ffdc92;
+  background: #294681;
+  border-radius: 50%;
+}
+.choices li.correct { border-color: #7de8bd; background: #12443f; color: #dcfff3; }
+.choices li.correct::before { background: #87edc1; color: #0a3934; }
 .answer { max-width: 780px; margin: 20px auto 0; padding: 12px; border-radius: 8px; background: #15362f; color: #cbf8df; }
 .answer p { margin-top: 4px; font-size: clamp(1.15rem, 3vw, 2.5rem); white-space: pre-wrap; overflow-wrap: anywhere; }
 .question-actions { justify-content: center; padding: 10px clamp(12px, 3vw, 24px); }
@@ -150,10 +277,10 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
   *, *::before, *::after { transition: none !important; }
 }
 
-.video-options .clue-video { width: min(100%, 66dvh); }
+.video-options .clue-video { width: min(100%, 62dvh); }
 .video-options h1 { font-size: clamp(1.5rem, 3vw, 3rem); }
 @media (min-width: 640px) {
-  .video-options .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 52px; }
+  .video-options .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 }
 .clue-slots button.draft { background: #503719; color: #ffe0a6; }
 .activity-label { color: var(--accent); font-weight: 750; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }

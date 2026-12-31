@@ -58,6 +58,10 @@
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
       <div class="question-content" class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+        <div class="clue-meta">
+          <span>{categories[active.column].name || `Category ${active.column + 1}`}</span>
+          <b>{clueValue(round, active.row)}</b>
+        </div>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
         {#if clue.type === 'image'}
@@ -131,7 +135,7 @@
                   disabled={!clue || isDraft(clue) || clue.used}
                   aria-label={`${category.name || `Category ${column + 1}`}, ${value} points${clue?.used ? ', played' : !clue || isDraft(clue) ? ', empty' : ''}`}
                   onclick={() => openClue(column, row)}
-                >{clue?.used ? '✓' : value}</button>
+                ><span>{clue?.used ? '✓' : value}</span></button>
               </td>
             {/each}
           </tr>
