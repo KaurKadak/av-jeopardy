@@ -4,6 +4,7 @@ export const clueTypes = {
   image: 'Image',
   audio: 'Audio',
   video: 'Video',
+  videoPair: 'Two videos (hint and answer)',
 };
 
 export const roundLabels = ['Round 1', 'Round 2'];
@@ -97,6 +98,14 @@ function validYoutubeClue(clue) {
   return isText(clue.videoUrl) && youtubeId(clue.videoUrl) !== null && isText(clue.answer);
 }
 
+function validVideo(clip) {
+  if (!clip || typeof clip !== 'object') return false;
+  if (clip.video === undefined) return isText(clip.videoUrl) && youtubeId(clip.videoUrl) !== null;
+  return typeof clip.video === 'string' &&
+    clip.video.length <= Math.ceil(maxVideoBytes / 3) * 4 + 32 &&
+    /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clip.video);
+}
+
 function isClue(clue) {
   if (clue === null) return true;
   if (!clue || !Object.hasOwn(clueTypes, clue.type) ||
@@ -112,12 +121,9 @@ function isClue(clue) {
         clue.image.length <= Math.ceil(maxImageBytes / 3) * 4 + 30 &&
         imagePattern.test(clue.image) && typeof clue.imageAlt === 'string' && isText(clue.answer);
     case 'video':
-      if (clue.video !== undefined) {
-        return isText(clue.answer) && typeof clue.video === 'string' &&
-          clue.video.length <= Math.ceil(maxVideoBytes / 3) * 4 + 32 &&
-          /^data:video\/(?:mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(clue.video);
-      }
-      return validYoutubeClue(clue);
+      return isText(clue.answer) && validVideo(clue);
+    case 'videoPair':
+      return typeof clue.answer === 'string' && validVideo(clue) && validVideo(clue.answerClip);
     case 'audio':
       if (clue.audio !== undefined) {
         return isText(clue.answer) && typeof clue.audio === 'string' &&

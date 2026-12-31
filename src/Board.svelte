@@ -58,20 +58,25 @@
           <img class="clue-image" src={clue.image} alt={clue.imageAlt} />
         {:else if clue.type === 'audio'}
           <AudioClue {clue} />
-        {:else if clue.type === 'video' && clue.video}
-          <video class="clue-video" controls playsinline src={clue.video} aria-label="Video clue"></video>
-        {:else if clue.type === 'video'}
-          <iframe
-            class="clue-video"
-            src={`https://www.youtube.com/embed/${youtubeId(clue.videoUrl)}`}
-            title="YouTube video clue"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
+        {:else if clue.type === 'video' || clue.type === 'videoPair'}
+          {@const clip = revealed && clue.type === 'videoPair' ? clue.answerClip : clue}
+          {#key clip}
+            {#if clip.video}
+              <video class="clue-video" controls playsinline src={clip.video} aria-label="Video clue"></video>
+            {:else}
+              <iframe
+                class="clue-video"
+                src={`https://www.youtube.com/embed/${youtubeId(clip.videoUrl)}`}
+                title="YouTube video clue"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            {/if}
+          {/key}
         {/if}
 
-        {#if revealed}
+        {#if revealed && (clue.type !== 'videoPair' || clue.answer)}
           <div class="answer" role="status">
             <strong>Answer</strong>
             <p>{clue.type === 'multiple' ? clue.choices[clue.correctChoice] : clue.answer}</p>

@@ -13,14 +13,51 @@
   let imageAlt = $state(untrack(() => clue?.imageAlt ?? ''));
   let audio = $state(untrack(() => clue?.audio ?? ''));
   let source = $state(untrack(() => clue?.audio ? 'file' : 'youtube'));
-  let video = $state(untrack(() => clue?.video ?? ''));
-  let videoFailed = $state(false);
-  let videoSource = $state(untrack(() => clue?.video ? 'file' : 'youtube'));
   let videoUrl = $state(untrack(() => clue?.videoUrl ?? ''));
-  let usesLink = $derived((type === 'video' && videoSource === 'youtube') || (type === 'audio' && source === 'youtube'));
+  let usesLink = $derived(type === 'audio' && source === 'youtube');
+  let paired = $derived(type === 'videoPair');
+  let hasVideo = $derived(type === 'video' || paired);
+  let hint = $state(untrack(() => clipDraft(clue)));
+  let solution = $state(untrack(() => clipDraft(clue?.answerClip)));
+
+  function clipDraft(clip) {
+    return {
+      source: clip?.video ? 'file' : 'youtube',
+      video: clip?.video ?? '', url: clip?.videoUrl ?? '',
+      pending: false, failed: false, error: ''
+    };
+  }
+
+  async function loadVideo(event, clip) {
+    const file = event.currentTarget.files[0];
+    if (!file) return;
+    clip.pending = true;
+    clip.error = '';
+    clip.failed = false;
+    clip.video = '';
+    notice = '';
+    try {
+      clip.video = await readVideo(file);
+    } catch (failure) {
+      clip.error = failure.message;
+    } finally {
+      clip.pending = false;
+    }
+  }
+
+  function clipError(clip, name) {
+    if (clip.source === 'youtube') return youtubeId(clip.url.trim()) ? '' : 'Enter a valid YouTube link for the ' + name + '.';
+    return clip.video && !clip.failed ? '' : 'Choose a playable file for the ' + name + '.';
+  }
+
+  function savedClip(clip) {
+    return clip.source === 'file' ? { video: clip.video } : { videoUrl: clip.url.trim() };
+  }
+
   let notice = $state('');
   let error = $state('');
   let readingFile = $state(false);
+  let busy = $derived(readingFile || (hasVideo && hint.pending) || (paired && solution.pending));
   let fileRequest = 0;
 
   async function loadFile(event) {
@@ -32,14 +69,10 @@
 
     try {
       const mediaType = type;
-      const readers = { audio: readAudio, image: readImage, video: readVideo };
+      const readers = { audio: readAudio, image: readImage };
       const loaded = await readers[mediaType](file);
       if (request !== fileRequest) return;
       if (mediaType === 'audio') audio = loaded;
-      else if (mediaType === 'video') {
-        videoFailed = false;
-        video = loaded;
-      }
       else image = loaded;
     } catch (failure) {
       if (request === fileRequest) error = failure.message;
@@ -53,14 +86,13 @@
     error = '';
     notice = '';
 
-    if (readingFile) return;
+    if (busy) return;
     if (!question.trim()) error = 'Enter a question.';
-    else if (type !== 'multiple' && !answer.trim()) error = 'Enter an answer.';
+    else if (type !== 'multiple' && !paired && !answer.trim()) error = 'Enter an answer.';
     else if (type === 'multiple' && choices.some((choice) => !choice.trim())) error = 'Enter all four choices.';
     else if (type === 'image' && !image) error = 'Choose an image.';
     else if (type === 'audio' && source === 'file' && !audio) error = 'Choose an audio file.';
-    else if (type === 'video' && videoSource === 'file' && !video) error = 'Choose a video file.';
-    else if (type === 'video' && videoSource === 'file' && videoFailed) error = 'Choose a video this browser can play.';
+    else if (hasVideo) error = clipError(hint, paired ? 'hint video' : 'video') || (paired ? clipError(solution, 'answer video') : '');
     else if (usesLink && !youtubeId(videoUrl.trim())) error = 'Enter a valid YouTube video link.';
     if (error) return;
 
@@ -76,7 +108,8 @@
       next.imageAlt = imageAlt.trim();
     }
     if (type === 'audio' && source === 'file') next.audio = audio;
-    if (type === 'video' && videoSource === 'file') next.video = video;
+    if (hasVideo) Object.assign(next, savedClip(hint));
+    if (paired) next.answerClip = savedClip(solution);
     if (usesLink) next.videoUrl = videoUrl.trim();
 
     onSave(next);
@@ -87,6 +120,34 @@
     if (confirm('Delete this clue?')) onDelete();
   }
 </script>
+
+{#snippet videoField(clip, label)}
+  <label>
+    {label} source
+    <select bind:value={clip.source}>
+      <option value="youtube">YouTube link</option>
+      <option value="file">Video file</option>
+    </select>
+  </label>
+  {#if clip.source === 'file'}
+    <label>
+      {label} file <span class="field-note">MP4 or WebM up to 25 MB</span>
+      <input type="file" accept="video/mp4,video/webm" disabled={clip.pending} onchange={(event) => loadVideo(event, clip)} />
+    </label>
+    {#if clip.pending}<p role="status">Loading video…</p>{/if}
+    {#if clip.error}<p class="form-error" role="alert">{clip.error}</p>{/if}
+    {#if clip.video}
+      <video class="clue-video" controls playsinline preload="metadata" src={clip.video} aria-label={label + ' preview'}
+        onerror={() => { clip.failed = true; }} onloadedmetadata={() => { clip.failed = false; }}></video>
+      {#if clip.failed}<p class="form-error" role="alert">This browser cannot play the clip. Try an H.264 MP4.</p>{/if}
+    {/if}
+  {:else}
+    <label>
+      {label} YouTube link
+      <input type="url" bind:value={clip.url} placeholder="https://www.youtube.com/watch?v=…" required />
+    </label>
+  {/if}
+{/snippet}
 
 <section class="panel clue-editor" aria-labelledby="edit-title">
   <div class="section-heading">
@@ -138,24 +199,10 @@
           Image description <span class="field-note">Optional</span>
           <input bind:value={imageAlt} />
         </label>
-      {:else if type === 'video'}
-        <label>
-          Video source
-          <select bind:value={videoSource}>
-            <option value="youtube">YouTube link</option>
-            <option value="file">Video file</option>
-          </select>
-        </label>
-        {#if videoSource === 'file'}
-          <label>
-            Video clip <span class="field-note">MP4 or WebM up to 25 MB</span>
-            <input type="file" accept="video/mp4,video/webm" onchange={loadFile} />
-          </label>
-          {#if video}
-            <video class="clue-video" controls playsinline preload="metadata" src={video} aria-label="Video preview"
-              onerror={() => { videoFailed = true; }} onloadedmetadata={() => { videoFailed = false; }}></video>
-            {#if videoFailed}<p class="form-error" role="alert">This browser cannot play the clip. Try an H.264 MP4.</p>{/if}
-          {/if}
+      {:else if hasVideo}
+        {@render videoField(hint, paired ? 'Hint video' : 'Video')}
+        {#if paired}
+          {@render videoField(solution, 'Answer video')}
         {/if}
       {:else if type === 'audio'}
         <label>
@@ -182,15 +229,15 @@
         </label>
       {/if}
       <label>
-        Answer
-        <textarea bind:value={answer} rows="2" required></textarea>
+        {paired ? 'Answer text (optional)' : 'Answer'}
+        <textarea bind:value={answer} rows="2" required={!paired}></textarea>
       </label>
     {/if}
 
     {#if error}<p class="form-error" role="alert">{error}</p>{/if}
     {#if notice}<p class="action-notice" role="status">{notice}</p>{/if}
     <div class="form-actions">
-      <button class="primary-button" type="submit" disabled={readingFile}>Save clue</button>
+      <button class="primary-button" type="submit" disabled={busy}>Save clue</button>
       {#if clue?.used}
         <button class="secondary-button" type="button" onclick={onRestore}>Restore to board</button>
       {/if}
