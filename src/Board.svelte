@@ -13,6 +13,7 @@
   let questionTitle = $state();
   let active = $state(null);
   let revealed = $state(false);
+  let preparing = $state(false);
   let round = $derived(game.current.round);
   let categories = $derived(game.current.rounds[round].categories);
 
@@ -32,7 +33,8 @@
   async function openClue(column, row) {
     active = { column, row, clue: categories[column].clues[row] };
     revealed = false;
-    intro = active.clue.type === 'activity' && !!game.current.activitySound;
+    preparing = active.clue.type === 'activity';
+    intro = preparing && !!game.current.activitySound;
     if (!intro) await focusQuestion();
   }
 
@@ -89,7 +91,9 @@
           <b>{clueValue(round, active.row)}</b>
         </div>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
-        <h1 class:long-clue={clue.type === 'regular' && clue.question.length > 140} id="question-title" bind:this={questionTitle} tabindex="-1">{clue.question}</h1>
+        <h1 class:long-clue={clue.type === 'regular' && clue.question.length > 140} id="question-title" bind:this={questionTitle} tabindex="-1">
+          {preparing ? 'Valige igast võistkonnast üks osaleja.' : clue.question}
+        </h1>
         {#if layout}
           <MonopolyImage {clue} {layout} {revealed} />
         {:else if clue.type === 'image'}
@@ -144,7 +148,11 @@
       {#if clue.type !== 'activity'}
         <button class="secondary-button" type="button" onclick={() => { revealed = !revealed; }}>{revealed ? 'Hide answer' : 'Reveal answer'}</button>
       {/if}
-      <button class="primary-button" type="button" onclick={() => returnToBoard(true)}>Mark played</button>
+      {#if preparing}
+        <button class="primary-button" type="button" onclick={() => { preparing = false; focusQuestion(); }}>Reveal activity</button>
+      {:else}
+        <button class="primary-button" type="button" onclick={() => returnToBoard(true)}>Mark played</button>
+      {/if}
     </div>
   </main>
 {:else}
