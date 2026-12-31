@@ -202,6 +202,12 @@
     <input type="file" accept=".m4a,.mp3,.wav,.ogg" disabled={readingSound} onchange={setSound} />
   </label>
   {#if soundError}<p class="form-error" role="alert">{soundError}</p>{/if}
+  {#if game.eventGame?.activitySound && game.current.activitySound?.audio !== game.eventGame.activitySound.audio}
+    <button class="secondary-button" disabled={readingSound} onclick={() => {
+      soundError = '';
+      updateGame(next => { next.activitySound = game.eventGame.activitySound; });
+    }}>Use published sound</button>
+  {/if}
   {#if game.current.activitySound}
     <div class="form-actions">
       <audio controls src={game.current.activitySound.audio} aria-label="Activity sound preview"></audio>

@@ -2,6 +2,9 @@
   "version": 1,
   "round": 0,
   "teams": [],
+  "activitySound": {
+    "audio": "media/audio/activity.m4a"
+  },
   "rounds": [
     {
       "categories": [
