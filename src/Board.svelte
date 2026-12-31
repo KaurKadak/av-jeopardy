@@ -92,7 +92,7 @@
         </div>
         {#if clue.type === 'activity'}<p class="activity-label">Tegevusülesanne</p>{/if}
         <h1 class:long-clue={clue.type === 'regular' && clue.question.length > 140} id="question-title" bind:this={questionTitle} tabindex="-1">
-          {preparing ? 'Valige igast võistkonnast üks osaleja.' : clue.question}
+          {preparing ? 'Peidetud' : clue.question}
         </h1>
         {#if layout}
           <MonopolyImage {clue} {layout} {revealed} />
