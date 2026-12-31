@@ -295,6 +295,6 @@ input::file-selector-button { margin-right: 8px; padding: 7px 9px; border: 1px s
     align-items: center;
   }
   .property-card .clue-meta { align-self: end; }
-  .property-card svg { grid-area: 1 / 2 / 4 / 3; margin: auto; }
+  .property-card :is(svg, .clue-image) { grid-area: 1 / 2 / 4 / 3; margin: auto; }
   .property-card .answer { align-self: start; width: 100%; }
 }

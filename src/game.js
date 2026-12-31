@@ -170,7 +170,7 @@ export function isGame(game) {
 }
 
 const hostedPaths = {
-  image: /^media\/images\/[\w -]+\.(?:png|jpe?g|gif|webp)$/i,
+  image: /^media\/images\/(?:[\p{L}\p{M}\d_ -]+\/)*[\p{L}\p{M}\d_ -]+\.(?:png|jpe?g|gif|webp)$/iu,
   audio: /^media\/audio\/[\w -]+\.(?:mp3|wav|m4a|ogg)$/i,
   video: /^media\/videos\/[\w -]+\.(?:mp4|webm)$/i,
 };

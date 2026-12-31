@@ -72,6 +72,13 @@ export async function loadGame() {
             slots.forEach((slot, i) => { local.clues[slot] = squares.get(order[i]); });
           }
         }
+        const locations = saved.rounds[1].categories.find(c => c.name === 'Sarja toimumiskoht');
+        const photos = eventGame?.rounds[1].categories.find(c => c.name === 'Sarja toimumiskoht');
+        if (locations && photos && !saved.locationPhotosAdded) {
+          locations.clues = locations.clues.map((clue, i) =>
+            clue ?? (photos.clues[i]?.type === 'image' ? photos.clues[i] : null));
+          saved.locationPhotosAdded = true;
+        }
         current = saved;
       }
       saveStatus = eventError ? 'Event unavailable. Reload to try again.' : 'Autosave enabled';

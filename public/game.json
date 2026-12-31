@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "locationPhotosAdded": true,
   "round": 0,
   "teams": [],
   "activitySound": {
@@ -319,15 +320,43 @@
         {
           "name": "Sarja toimumiskoht",
           "clues": [
-            null,
-            null,
-            null,
+            {
+              "type": "image",
+              "question": "Millise Eesti sarja tegevus toimub siin?",
+              "answer": "Kättemaksukontor",
+              "used": false,
+              "image": "media/images/sarja toimumiskoht/kattemaksukontor.png",
+              "imageAlt": "Hele ümara ärkli ja kivikatusega villa pargis."
+            },
+            {
+              "type": "image",
+              "question": "Millise Eesti sarja tegevus toimub siin?",
+              "answer": "Ühikarotid",
+              "used": false,
+              "image": "media/images/sarja toimumiskoht/uhikarotid.png",
+              "imageAlt": "Kollane punase soklikorrusega maja laia tänava ääres."
+            },
+            {
+              "type": "image",
+              "question": "Millise Eesti sarja tegevus toimub siin?",
+              "answer": "Kelgukoerad",
+              "used": false,
+              "image": "media/images/sarja toimumiskoht/kelgukoerad.png",
+              "imageAlt": "Punane ja valge büroohoone tänavanurgal."
+            },
             {
               "type": "activity",
               "question": "Tagurpidi miimika. Iga meeskond saab kaks tegevust.",
               "used": false
             },
-            null
+            {
+              "type": "image",
+              "question": "Millise Eesti sarja tegevus toimub siin?",
+              "answer": "Riigimehed",
+              "used": false,
+              "image": "media/images/sarja toimumiskoht/riigimehed.png",
+              "imageAlt": "Sammastega hoone kirjaga „Tallinna Tehnikakõrgkool“."
+            }
           ]
         },
         {

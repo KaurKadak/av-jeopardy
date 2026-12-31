@@ -59,7 +59,7 @@
   {@const layout = layoutFor(clue)}
   <main class="question-view" aria-labelledby="question-title">
     <div class="question-scroll">
-      <div class="question-content" class:property-card={!!layout} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
+      <div class="question-content" class:property-card={!!layout || (clue.type === 'image' && categories[active.column].name === 'Sarja toimumiskoht')} class:video-options={clue.type === 'videoPair' && !!clue.choices}>
         <div class="clue-meta">
           <span>{categories[active.column].name || `Category ${active.column + 1}`}</span>
           <b>{clueValue(round, active.row)}</b>
